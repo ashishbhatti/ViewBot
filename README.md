@@ -2,9 +2,9 @@
 
 Ask in your own language, see where to look. ViewBot routes each request to the cheapest model that can answer it and shows what that cost.
 
-**Try it live: https://view-bot-nu.vercel.app** ([Live mode](https://view-bot-nu.vercel.app/live.html), [full-window demo](https://view-bot-nu.vercel.app/demo.html), [film](https://view-bot-nu.vercel.app/film.html))
+**Try it live: https://view-bot-sable.vercel.app** ([Live mode](https://view-bot-sable.vercel.app/live.html), [full-window demo](https://view-bot-sable.vercel.app/demo.html), [film](https://view-bot-sable.vercel.app/film.html))
 
-**Status:** as of 17:20 IST on 19 Dec 2026 the photo guide, Live mode and the full-window demo all work in the browser with live models: a mark on the right spot, a line in the chosen language, and a routing row with tokens, time and cost. Live mode was confirmed on a laptop camera. Not done or not checked: the spoken voice has not been confirmed by ear, and the 18-case comparison has not been run. It is deployed at https://view-bot-nu.vercel.app.
+**Status:** as of 17:20 IST on 19 Dec 2026 the photo guide, Live mode and the full-window demo all work in the browser with live models: a mark on the right spot, a line in the chosen language, and a routing row with tokens, time and cost. Live mode was confirmed on a laptop camera. Not done or not checked: the spoken voice has not been confirmed by ear, and the 18-case comparison has not been run. It is deployed at https://view-bot-sable.vercel.app.
 
 ViewBot was called Dikhao until 17:00 IST on 19 Dec 2026. Older commits and the agents' log use that name.
 
@@ -108,7 +108,7 @@ Limits:
 
 The deployed copy has only `/api/guide` and `/api/status`. Anything else the local server offers is not there.
 
-Deployed at https://view-bot-nu.vercel.app. Checked at 17:33 IST on 19 Dec 2026 from the command line: the four pages and their files load, and a Hindi question with the sample router photo marked the WAN port through `gemini-helium` for $0.0048 in 3.2 s, with the repeat answered free by reuse. Not checked on the deployed copy: the pages in a browser, the camera, Live mode and a phone.
+Deployed at https://view-bot-sable.vercel.app. Checked at 17:44 IST on 19 Dec 2026 from the command line: the four pages and their files load, and a Hindi question with the sample router photo marked the WAN port through `gemini-helium` for $0.0045 in 2.5 s, with the repeat answered free by reuse. An earlier address ending in `-nu` stopped working at about 17:39 IST and is not in use. Not checked on the deployed copy: the pages in a browser, the camera, Live mode and a phone.
 
 ## How a request is routed
 
