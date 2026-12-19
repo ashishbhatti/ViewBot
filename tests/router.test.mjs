@@ -68,3 +68,16 @@ test('policyResult', () => {
   assert.deepEqual(policyResult(rec('reset button', false), 'router'), { outcome: 'correct', costUsd: 4 }); // escalated once: both calls are paid
   assert.deepEqual(policyResult(rec('reset button', false, null), 'router'), { outcome: 'correct', costUsd: null }); // unknown stays unknown
 });
+
+test('a clear "not visible" answer is accepted even without a label', () => {
+  assert.deepEqual(validate({ status: 'ask', box: [], say: 'नहीं दिख रहा' }), { status: 'ask', box: [], label: '', say: 'नहीं दिख रहा' });
+  assert.deepEqual(validate({ status: 'done', label: null, say: 'ok' }), { status: 'done', box: [], label: '', say: 'ok' });
+  assert.throws(() => validate({ status: 'ask', box: [] })); // still needs something to say
+  assert.throws(() => validate({ status: 'guide', box: [1, 2, 3, 4], say: 'x' })); // a pointer still needs its label
+});
+
+test('a repeat is free, so it is still answered after the budget is reached', () => {
+  const last = { imageKey: 'a', goal: 'reset button', lang: 'hi', status: 'guide' };
+  assert.equal(r('reset button', { last, spentUsd: BUDGET_USD }), 'reuse');
+  assert.equal(r('wan port', { last, spentUsd: BUDGET_USD }), 'ask');
+});

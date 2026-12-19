@@ -134,3 +134,14 @@ test('static paths cannot leave public/ and assets/', () => {
   assert.ok(resolveStatic('/').endsWith(`public${sep}index.html`));
   assert.ok(resolveStatic('/assets/open.jpg').endsWith(`assets${sep}open.jpg`));
 });
+
+test('responses and status carry the budget and the running totals', async () => {
+  const { handleGuide, newState, statusOf } = await import('../server.mjs');
+  const { BUDGET_USD } = await import('../router.mjs');
+  const state = { ...newState(), knownSpentUsd: 0.02, unknownCalls: 1 };
+  const neverCalled = async () => { throw new Error('model must not be called'); };
+  const out = await handleGuide({ requestId: 'b1', goal: '', lang: 'en', jpeg: 'data:image/jpeg;base64,' + 'A'.repeat(40) }, { callModel: neverCalled, state });
+  assert.equal(out.budgetUsd, BUDGET_USD);
+  assert.deepEqual(statusOf(state, 'some-key'), { ready: true, budgetUsd: BUDGET_USD, knownSpentUsd: 0.02, unknownCalls: 1 });
+  assert.equal(statusOf(state, '').ready, false);
+});

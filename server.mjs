@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { route, validate, cost, addCost } from './router.mjs';
+import { route, validate, cost, addCost, BUDGET_USD } from './router.mjs';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/;
@@ -27,7 +27,7 @@ export async function handleGuide(body, deps = {}) {
   const lang = LANGS.includes(body?.lang) ? body.lang : 'hi';
   const out = (x) => ({
     requestId, route: 'ask', reason: 'Invalid request', status: 'ask', box: [], label: '', say: '', model: null, usage: null, costUsd: 0, ms: 0,
-    ...x, knownSpentUsd: state.knownSpentUsd, unknownCalls: state.unknownCalls,
+    ...x, knownSpentUsd: state.knownSpentUsd, unknownCalls: state.unknownCalls, budgetUsd: BUDGET_USD,
   });
   try {
     if (typeof jpeg === 'string' && jpeg.length > 2_000_000) return out({ error: 'Photo too large' });
@@ -77,6 +77,11 @@ export async function handleGuide(body, deps = {}) {
   }
 }
 
+// What the page may know about this run. Says only whether a key is set, never the key.
+export const statusOf = (state, key) => ({
+  ready: !!key, budgetUsd: BUDGET_USD, knownSpentUsd: state.knownSpentUsd, unknownCalls: state.unknownCalls,
+});
+
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -108,8 +113,7 @@ async function onRequest(req, res) {
     return json(200, await handleGuide(body));
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(405, { error: 'Method not allowed' });
-  // Tells the page whether live guidance is possible. Says only yes or no, never the key.
-  if (req.url.split('?')[0] === '/api/status') return json(200, { ready: !!process.env.GEMINI_API_KEY });
+  if (req.url.split('?')[0] === '/api/status') return json(200, statusOf(defaultState, process.env.GEMINI_API_KEY));
   const file = resolveStatic(req.url);
   if (!file) return json(403, { error: 'Forbidden' });
   try { send(200, MIME[extname(file).toLowerCase()] || 'application/octet-stream', await readFile(file)); }

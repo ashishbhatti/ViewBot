@@ -18,10 +18,10 @@ export const isSpatial = (goal) => LATIN.test(goal) || DEVANAGARI.some((w) => go
 // last = { imageKey, goal, lang, status } of the previous answer in this session.
 export function route({ goal = '', lang, imageKey, last, spentUsd = 0 }) {
   const g = goal.trim();
-  if (spentUsd >= BUDGET_USD) return { route: 'ask', reason: 'Budget reached' };
   if (g.length < 3) return { route: 'ask', reason: 'No goal given' };
   if (last?.status === 'guide' && last.imageKey === imageKey && last.goal === g && last.lang === lang)
-    return { route: 'reuse', reason: 'Same photo, same goal' };
+    return { route: 'reuse', reason: 'Same photo, same goal' }; // free, so it comes before the budget check
+  if (spentUsd >= BUDGET_USD) return { route: 'ask', reason: 'Budget reached' };
   if (isSpatial(g)) return { route: 'strong', reason: 'Goal depends on position or order' };
   return { route: 'cheap', reason: 'Goal names something visible' };
 }
@@ -31,8 +31,10 @@ export function validate(reply) {
   const bad = (why) => { throw new Error(why); };
   if (!reply || !['guide', 'ask', 'done'].includes(reply.status)) bad('Unclear reply');
   const { status, box, label, say } = reply;
-  if (typeof label !== 'string' || typeof say !== 'string' || label.length > 60 || say.length > 300) bad('Unclear reply');
-  if (status !== 'guide') return { status, box: [], label, say };
+  if (typeof say !== 'string' || say.length > 300) bad('Unclear reply');
+  // "Not visible" has nothing to label, so a missing label must not turn an honest answer into a failed check.
+  if (status !== 'guide') return { status, box: [], label: typeof label === 'string' ? label.slice(0, 60) : '', say };
+  if (typeof label !== 'string' || label.length > 60) bad('Unclear reply');
   const ok = Array.isArray(box) && box.length === 4 && box.every((n) => Number.isInteger(n) && n >= 0 && n <= 1000);
   if (!ok || box[2] <= box[0] || box[3] <= box[1]) bad('Invalid geometry');
   return { status, box, label, say };
