@@ -83,7 +83,7 @@ function applyLang() {
 }
 
 function speak(text) {
-  if (!window.speechSynthesis || !$('voice').checked) return;
+  if (dictation.active || !window.speechSynthesis || !$('voice').checked) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = langEl.value === 'en' ? 'en-IN' : 'hi-IN';
@@ -91,7 +91,7 @@ function speak(text) {
 }
 
 async function tick() {
-  if (!running || video.readyState < 2 || video.currentTime < 1) return; // a camera's first second is often blank or dark, and asking on it wastes a request
+  if (dictation.active || !running || video.readyState < 2 || video.currentTime < 1) return; // a camera's first second is often blank or dark, and asking on it wastes a request
   const now = thumb(), goal = goalEl.value.trim();
   const action = decide({ thumb: now, answeredThumb, goal, answeredGoal, inFlight, sinceCallMs: Date.now() - lastCallAt, calls });
   if (action === 'keep') return render();
@@ -155,6 +155,7 @@ async function start() {
 }
 
 function stop(note = '') {
+  dictation.cancel();
   running = false; inFlight = false;
   clearInterval(timer);
   video.srcObject?.getTracks().forEach((t) => t.stop());
@@ -165,10 +166,16 @@ function stop(note = '') {
   render(note);
 }
 
+const dictation=window.viewBotVoice({
+  mic:$('mic'),lang:langEl,bar:$('voiceState'),
+  before:()=>window.speechSynthesis?.cancel(),
+  onText:heard=>{goalEl.value=heard;goalEl.oninput()}
+});
 startBtn.onclick = () => (running ? stop() : start());
 $('holo').onchange = draw; // switching styles redraws the plain ring, or hands over to the frame loop
-langEl.onchange = () => { answeredGoal = null; applyLang(); }; // ask again so the answer comes back in the new language
+langEl.onchange = () => { dictation.cancel(); answeredGoal = null; applyLang(); }; // ask again so the answer comes back in the new language
 goalEl.oninput = () => { // the page follows the language the question is written in
+  dictation.cancel();
   const found = detectLang(goalEl.value);
   if (found && found !== langEl.value) { langEl.value = found; applyLang(); }
 };

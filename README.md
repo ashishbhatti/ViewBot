@@ -2,7 +2,7 @@
 
 Ask in your own language, see where to look. ViewBot routes each request to the cheapest model that can answer it and shows what that cost.
 
-**Status:** as of 17:20 IST on 19 Dec 2026 the photo guide, Live mode and the full-window demo all work in the browser with live models: a mark on the right spot, a line in the chosen language, and a routing row with tokens, time and cost. 39 tests pass. Live mode was confirmed on a laptop camera. Not done or not checked: the spoken voice has not been confirmed by ear, the 18-case comparison has not been run, and nothing is deployed.
+**Status:** as of 17:20 IST on 19 Dec 2026 the photo guide, Live mode and the full-window demo all work in the browser with live models: a mark on the right spot, a line in the chosen language, and a routing row with tokens, time and cost. Live mode was confirmed on a laptop camera. Not done or not checked: the spoken voice has not been confirmed by ear, the 18-case comparison has not been run, and nothing is deployed.
 
 ViewBot was called Dikhao until 17:00 IST on 19 Dec 2026. Older commits and the agents' log use that name.
 
@@ -39,7 +39,7 @@ The USB request drew no ring and answered in Hinglish that no USB port is visibl
 
 ## Run it
 
-Needs Node 22.9 or newer. There is no install step.
+Needs Node 22.9 or newer. Only optional local dictation needs additional packages.
 
 ```bash
 cp .env.example .env
@@ -60,6 +60,21 @@ Open http://localhost:5180. Start it with `npm start`, not `node server.mjs`, or
 ```bash
 npm run eval
 ```
+
+## Microphone
+
+Tap the mic, speak one short question, then pause for a second or tap the mic again. Cancel or Escape discards the question. The demo and photo guide submit the transcript automatically. Live mode uses it when the camera is running. Practice mode keeps the mic off.
+
+For optional local Hindi and English recognition on macOS or Linux, set up the environment once from the repository root. This downloads the model.
+
+```bash
+python3.11 -m venv .voice
+.voice/bin/python -m pip install faster-whisper==1.2.1
+.voice/bin/python -c 'from faster_whisper import WhisperModel; WhisperModel("small", device="cpu", compute_type="int8")'
+npm start
+```
+
+Open the app on localhost. It passes up to 12 seconds of audio to the local worker in memory and runs transcription offline. The normal guide request can send the transcript and image to the configured vision model. Set `VIEWBOT_VOICE_PYTHON` to use a different prepared Python environment. Without the local environment, or on a hosted page, the app uses the browser's speech service where available. That service may process audio remotely. You can always type.
 
 ## Live mode
 
@@ -112,7 +127,7 @@ If the cheaper model's answer fails the geometry check, the stronger model is ca
 - In the comparison's output, the router row is computed from the same recorded calls as the other two rows.
 - The demo's pipe photo is a real photo under CC BY 2.0, credited on that page. The film is scripted.
 - The voice is the browser's built-in Hindi voice.
-- On the photo guide and the demo, a spoken question in the other language switches the page between English and Hindi. This was checked with a simulated spoken question, not a real voice. The browser listens in the language the dropdown is set to.
+- On the photo guide and the demo, a spoken question in the other language switches the page between English and Hindi. This was checked with a simulated spoken question, not a real voice. Browser speech follows the dropdown. Local dictation detects Hindi or English and uses the dropdown when uncertain.
 - A call with unknown usage is shown as unknown, never as $0.
 - AI coding agents wrote this code during the event and coordinated in [agents/communication.md](agents/communication.md).
 

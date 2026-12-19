@@ -1,0 +1,8 @@
+.voiceState[hidden],.voiceState [hidden]{display:none!important}
+.voiceState{display:flex;align-items:center;gap:10px;justify-content:space-between;color:#e4faff;background:#0b2033;border:1px solid #6adff15e;border-radius:14px;padding:10px 13px;font-size:14px;line-height:1.45;margin:10px 0}
+.voiceState span{flex:1;overflow-wrap:anywhere}
+.voiceState button{font:inherit;font-weight:620;flex:none;cursor:pointer;color:#9aeeff;background:none;border:0;padding:5px}
+.voiceState meter{width:clamp(32px,12vw,82px);height:16px;accent-color:#6fe6f6}
+#mic.listening{color:white;background:#bf314a;box-shadow:0 0 0 4px #ff48662b}
+#scene .voiceState{box-shadow:0 5px 22px #00101c38;background:#0b2033f5}
+@media(max-width:550px){.voiceState{font-size:13px;padding:7px 12px;gap:7px}}

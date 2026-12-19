@@ -19,6 +19,9 @@ const SAY = {
 export const newState = () => ({ last: null, knownSpentUsd: 0, unknownCalls: 0 });
 // shortcut: one session per server process, add a session id when two people use it at once
 const defaultState = newState();
+// Allow a local server restart to carry forward the current session's cost.
+const priorSpend = Number(process.env.VIEWBOT_PRIOR_SPEND_USD);
+if (Number.isFinite(priorSpend) && priorSpend > 0) defaultState.knownSpentUsd = priorSpend;
 // Loaded on first use so this file can be imported (and tested) without model.mjs or a key.
 const liveCallModel = async (...args) => (await import('./model.mjs')).callModel(...args);
 
@@ -131,6 +134,10 @@ export async function serveVideo(req, res, file) {
 async function onRequest(req, res) {
   const send = (code, type, body) => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(body); };
   const json = (code, obj) => send(code, MIME['.json'], JSON.stringify(obj));
+  if (req.url.split('?')[0] === '/api/voice') {
+    const { handleSpeech } = await import('./speech.mjs');
+    return handleSpeech(req, json);
+  }
   if (req.method === 'POST' && req.url.split('?')[0] === '/api/guide') {
     // Browsers can't send this header cross-site without a preflight, so another page can't spend the key.
     if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return json(415, { error: 'Send JSON' });

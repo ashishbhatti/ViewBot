@@ -20,6 +20,7 @@
   #say { font-size: 22px; min-height: 32px; margin: 12px 0 4px; }
   #status, .note { color: #4b5563; font-size: 14px; }
 </style>
+<link rel="stylesheet" href="voice.css">
 </head>
 <body>
 <main>
@@ -33,10 +34,12 @@
       <option value="en">English</option>
     </select>
     <input id="goal" type="text" aria-label="What should I find?" placeholder="कहाँ देखना है?" value="इंटरनेट की तार कहाँ लगेगी?">
+    <button id="mic" type="button" aria-label="Speak your question">Mic</button>
     <label class="note"><input id="voice" type="checkbox" checked> <span id="voiceLabel">Voice</span></label>
     <label class="note"><input id="holo" type="checkbox" checked> <span id="holoLabel">Hologram</span></label>
     <button id="start" type="button">Start camera</button>
   </div>
+  <div class="voiceState" id="voiceState" hidden><meter min="0" max="1" aria-label="Mic level" hidden></meter><span role="status"></span><button type="button">Cancel</button></div>
   <div class="stage">
     <video id="video" muted playsinline></video>
     <canvas id="overlay" aria-hidden="true"></canvas>
@@ -45,6 +48,7 @@
   <p id="status">Stopped</p>
   <p class="note" id="note">While Live is running, a frame is sent to Gemini each time the view or the question changes, and nothing is sent while the view is still. Each answer takes a few seconds. The live camera needs localhost or HTTPS.</p>
 </main>
+<script src="/voice.js"></script>
 <script src="/holo.js"></script>
 <script type="module" src="/live.js"></script>
 </body>

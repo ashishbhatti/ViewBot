@@ -53,7 +53,7 @@ choices.forEach((item,index)=>{
 });
 if(choices[initialScene].id==='industrial')lang.value='en';
 const sayIn=(hi,mix,en)=>lang.value==='hi'?hi:lang.value==='hinglish'?mix:en;
-let source=0,version=0,sourceId=0,stream,voice=true,spoken,recognition,ready=false,busy=false;
+let source=0,version=0,sourceId=0,stream,voice=true,spoken,dictation,ready=false,busy=false;
 let response,position,drawFrom=0,lastTracking=0,dirty=false,liveTime=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const snap=document.createElement('canvas');
@@ -75,8 +75,7 @@ function formatUI(){
 }
 function stopSpeech(){
   spoken=null;synth?.cancel();
-  if(recognition){recognition.abort();recognition=null}
-  $('mic').classList.remove('active');
+  dictation?.cancel();
 }
 function speak(){
   if(!voice||!synth||!response?.say)return;
@@ -106,7 +105,7 @@ function layout(box){
   $('scene').classList.toggle('avoidRight',!!box&&box[2]>755&&box[1]+box[3]>1000);
 }
 function refresh(){
-  go.disabled=busy||!ready;go.setAttribute('aria-busy',String(busy));
+  go.disabled=busy||!ready||!!dictation?.active;go.setAttribute('aria-busy',String(busy));
   $('mic').disabled=busy||!ready;
   go.innerHTML=busy?'<span class="spin"></span>':icon('arrow');
   $('again').hidden=!response;
@@ -204,7 +203,7 @@ function writeCost(d){
   return name+'  ·  '+total;
 }
 async function ask(e){
-  e?.preventDefault();if(busy||!ready)return;
+  e?.preventDefault();if(busy||!ready||dictation?.active)return;
   if(!q.value.trim()){q.focus();return}
   clearGuide();const id=version;
   busy=true;refresh();q.blur();
@@ -308,23 +307,17 @@ $('close').onclick=()=>$('details').close();
 window.addEventListener('resize',fit);feed.addEventListener('resize',fit);
 window.addEventListener('pagehide',()=>{sourceId++;clearGuide();stopStream()});
 window.addEventListener('pageshow',e=>{if(e.persisted)openPicture(initialScene)});
-const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
-// A spoken question switches the page between English and Hindi. The rule is shared with Live mode.
-let spokenLang=()=>null;import('/live-text.mjs').then(m=>{spokenLang=m.spokenLang});
-if(Recognizer){
-  $('mic').hidden=false;
-  $('mic').onclick=()=>{
-    if(recognition){clearGuide();return}
-    clearGuide();
-    const r=recognition=new Recognizer();
-    r.lang=lang.value==='en'?'en-IN':'hi-IN';
-    r.onresult=e=>{
-      if(recognition!==r)return;
-      recognition=null;$('mic').classList.remove('active');const heard=e.results[0][0].transcript,said=spokenLang(heard,lang.value);if(said){lang.value=said;lang.onchange()}q.value=heard;ask(); // switch first: a language change resets the question box
-    };
-    r.onend=()=>{if(recognition===r){recognition=null;$('mic').classList.remove('active');message(readyText())}};
-    r.onerror=()=>{if(recognition===r){r.onend();message(sayIn('माइक उपलब्ध नहीं है। सवाल लिखें।','Mic nahi mila. Sawaal likhein.','Please type your question.'))}};
-    try{r.start();$('mic').classList.add('active');message(sayIn('सुन रही हूँ…','Sun rahi hoon…','Listening…'))}catch{r.onerror()}
-  };
-}
+let spokenLang=()=>null;
+import('/live-text.mjs').then(m=>{spokenLang=m.spokenLang});
+$('mic').hidden=false;
+dictation=window.viewBotVoice({
+  mic:$('mic'),lang,bar:$('voiceState'),before:clearGuide,
+  onActive:()=>refresh(),
+  onText:heard=>{
+    const said=spokenLang(heard,lang.value);
+    if(said){lang.value=said;lang.onchange()}
+    q.value=heard;
+    ask();
+  }
+});
 openPicture(initialScene);requestAnimationFrame(tick);

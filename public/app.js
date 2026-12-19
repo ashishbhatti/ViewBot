@@ -46,7 +46,7 @@ const messages={
 messages.hi.ideas.push('पावर बटन कहाँ है?', 'मॉडल नंबर दिखाओ।', 'सेटिंग्स कहाँ हैं?', 'खोजने के लिए कहाँ दबाऊँ?');
 messages.hinglish.ideas.push('Power button kahan hai?', 'Model number dikhao', 'Settings kahan hain?', 'Search karne ke liye kahan tap karun?');
 messages.en.ideas.push('Where is the power button?', 'Show me the model number', 'Where are the settings?', 'Where can I search?');
-let current='open',rev=0,request=null,jpeg='',hint=null,showMark=true,voice=true,speechInput=null,listening=false,loadId=0;
+let current='open',rev=0,request=null,jpeg='',hint=null,showMark=true,voice=true,dictation=null,loadId=0;
 let screenPhoto=false,loadingImage=false;
 let practice=location.protocol==='file:',modelReady=null;
 let queries=0,unknown=0,subtotal=0,toastID;
@@ -102,9 +102,7 @@ async function speak(line){
     speakAPI.speak(u);
   }catch{unavailable()}
 }
-function listeningStop(){
- if(listening){listening=false;speechInput?.abort();el('mic').classList.remove('listening')}
-}
+function listeningStop(){dictation?.cancel()}
 function wipe(){
   // A submitted call can still be billed. Retire its pointer, but let its cost reach the log.
   rev++;request=null;listeningStop();speakAPI?.cancel();
@@ -321,7 +319,7 @@ async function ask(e){
 }
 function setMode(local){
   practice=local;
-  el('mic').hidden=local||!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  el('mic').hidden=local||!dictation;
   el('practice').setAttribute('aria-pressed',local);
   el('live').setAttribute('aria-pressed',!local);
   el('empty').querySelector('p').textContent=local?'On-device practice makes no model calls.':'Ask a question to see the model, route and cost.';
@@ -391,21 +389,19 @@ el('mode').onclick=()=>{el('modes').showModal();checkServer()};
 el('closeMode').onclick=()=>el('modes').close();
 el('live').onclick=()=>setMode(false);
 el('practice').onclick=()=>setMode(true);
-const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-// A spoken question switches the page between English and Hindi. The rule is shared with Live mode.
 let spokenLang=()=>null;
-if(location.protocol!=='file:')import('/live-text.mjs').then(m=>{spokenLang=m.spokenLang});
-if(Recognition){
- el('mic').hidden=false;
- el('mic').onclick=()=>{
-   if(listening){listeningStop();return}
-   wipe();speechInput=new Recognition();const rec=speechInput;
-   rec.lang=lang.value==='en'?'en-IN':'hi-IN';rec.continuous=false;rec.interimResults=false;
-   rec.onresult=e=>{if(rec!==speechInput||!listening)return;goal.value=e.results[0][0].transcript;listening=false;el('mic').classList.remove('listening');const said=spokenLang(goal.value,lang.value);if(said){lang.value=said;lang.onchange()}ask()};
-   rec.onend=()=>{if(rec===speechInput){listening=false;el('mic').classList.remove('listening')}};
-   rec.onerror=e=>{if(e.error!=='aborted'&&rec===speechInput)toast(t('Microphone unavailable. Type your question instead.','माइक उपलब्ध नहीं है। अपना सवाल लिखें।','Mic nahi chal raha. Sawaal likhein.'))};
-   try{rec.start();listening=true;el('mic').classList.add('listening');toast(words().hear)}catch{rec.onend();toast('Type your question instead.')}
- };
+if(location.protocol!=='file:'){
+  import('/live-text.mjs').then(m=>{spokenLang=m.spokenLang});
+  dictation=window.viewBotVoice({
+    mic:el('mic'),lang,bar:el('voiceState'),before:wipe,
+    onActive:active=>{send.disabled=active||!jpeg||loadingImage||!!request},
+    onText:heard=>{
+      const said=spokenLang(heard,lang.value);
+      if(said){lang.value=said;lang.onchange()}
+      goal.value=heard;
+      ask();
+    }
+  });
 }
 function markCurrentTab(){
   const current=location.hash==='#activity'?'activityTab':'guideTab';

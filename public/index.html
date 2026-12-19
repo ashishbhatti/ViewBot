@@ -10,7 +10,9 @@
   <link rel="stylesheet" href="style.css">
   <script src="vision.js" defer></script>
   <script src="capture.js" defer></script>
+  <script src="voice.js" defer></script>
   <script src="app.js" defer></script>
+<link rel="stylesheet" href="voice.css">
 </head>
 <body>
   <header id="guide"><div class="wrap topbar">
@@ -66,6 +68,7 @@
             <textarea id="goal" rows="2" spellcheck="false" aria-label="Question about the photo" maxlength="320" lang="hi">इंटरनेट की तार कहाँ लगेगी?</textarea>
             <button type="button" id="mic" title="Speak your question" aria-label="Speak your question" hidden><i data-icon="mic"></i></button>
           </div>
+          <div class="voiceState" id="voiceState" hidden><meter min="0" max="1" aria-label="Mic level" hidden></meter><span role="status"></span><button type="button">Cancel</button></div>
           <button class="primary" type="submit" id="send" disabled><i data-icon="pointer"></i><span id="sendLabel">दिखाओ</span><i data-icon="right"></i></button>
         </form>
         <div id="reply" hidden>
@@ -106,7 +109,7 @@
   <dialog id="about" aria-labelledby="helpTitle">
     <div class="panelTop"><h2 id="helpTitle">How ViewBot works</h2><button class="compact" id="closeHelp" aria-label="Close"><i data-icon="x"></i></button></div>
     <p>Use a sample, take a photo, paste a picture or upload a screenshot. On supported desktop browsers, choose Screen to select a single frame from an app. Check for private information before asking.</p>
-    <p>Choose Hindi, Hinglish or English and type or speak your question. Voice input sends the question when you finish speaking. Your browser may use an online service for speech.</p>
+    <p>Choose Hindi, Hinglish or English and type or speak your question. Voice input submits after a pause. The local Whisper option processes speech on this Mac. Elsewhere the browser may use an online speech service.</p>
     <h3>How the router decides</h3>
     <ul><li><b>Reuse</b> repeats an answer for the same image, question and language.</li><li><b>Clarify</b> pauses when the request is unclear or a target cannot be identified.</li><li><b>Fast</b> handles named objects and printed labels.</li><li><b>Spatial</b> handles relative positions, order and a retry when a box fails validation.</li></ul>
     <p>These are routing rules of thumb. Cost estimates use reported tokens and model prices in USD. The table lists answers this page received. The server tracks usage across tabs until it restarts. Interrupted calls may still incur charges. Review the result before acting.</p>

@@ -11,7 +11,9 @@
 <script src="tracker.js" defer></script>
 <script src="ink.js" defer></script>
 <script src="holo.js" defer></script>
+<script src="voice.js" defer></script>
 <script src="demo.js" defer></script>
+<link rel="stylesheet" href="voice.css">
 </head>
 <body>
 <main id="scene">
@@ -51,6 +53,7 @@
     </div>
   </aside>
   <footer>
+    <div class="voiceState" id="voiceState" hidden><meter min="0" max="1" aria-label="Mic level" hidden></meter><span role="status"></span><button type="button">Cancel</button></div>
     <form id="ask">
       <select id="lang" aria-label="Language"><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option><option value="en">English</option></select>
       <input id="question" lang="hi" type="text" maxlength="320" autocomplete="off" aria-label="Ask ViewBot" placeholder="अपना सवाल पूछें">
@@ -63,7 +66,7 @@
     <button id="close" aria-label="Close"><i data-icon="x"></i></button>
     <h2>Immersive guide</h2>
     <p><a href="film.html">Watch the 28-second concept film</a> · <a href="showcase.mp4" download="ViewBot.mp4">Download MP4</a></p>
-    <p>Choose a camera, window or photo. Each question sends one frame and your words to Gemini. Check for private information first. Voice input asks as soon as you finish speaking. Your browser may use an online speech service.</p>
+    <p>Choose a camera, window or photo. Each question sends one frame and your words to Gemini. Check for private information first. Voice input submits after a pause. The local Whisper option processes speech on this Mac. Elsewhere the browser may use an online speech service.</p>
     <p>Tracking is experimental. Keep the object still. If the mark disappears, hold steady and ask again. Stop ends sharing.</p>
     <div id="history"></div>
     <p>Sample image © Tony Webster, <a href="https://commons.wikimedia.org/wiki/File:Leaking_PVC_Pipe_Under_Sink_-_P_Trap_(52842956605).jpg" target="_blank" rel="noreferrer">Leaking PVC Pipe Under Sink</a>, resized with interactive annotations under <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Home and industrial samples are original 3D renders. The additional router photo was generated with AI.</p>
