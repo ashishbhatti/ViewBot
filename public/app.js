@@ -61,7 +61,7 @@ function languageUI(){
   put('#takePhoto span',t('Take photo','फ़ोटो लें','Photo lo'));
   put('#pick span',t('Upload photo','फ़ोटो चुनें','Photo chuno'));
   put('#pickScreen span',t('Screen','स्क्रीन'));
-  put('#askHeading',t('Ask Dikhao','दिखाओ से पूछें','Dikhao se poochho'));
+  put('#askHeading',t('Ask ViewBot','ViewBot से पूछें','ViewBot se poochho'));
   put('#examples h3',t('Try asking','ये भी पूछ सकते हैं','Ye bhi poochho'));
   put('#sound span',voice?t('Voice on','आवाज़ चालू'):t('Voice off','आवाज़ बंद'));
   put('#disclosure span',practice
@@ -325,7 +325,7 @@ function setMode(local){
   languageUI();wipe();examples();el('modes').close();
 }
 async function checkServer(){
-  let state='Start the local Dikhao server to use Gemini.';
+  let state='Start the local ViewBot server to use Gemini.';
   if(location.protocol!=='file:'){
     try{
       const res=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(2200)});

@@ -1,8 +1,8 @@
-# Dikhao demo
+# ViewBot demo
 
 ## Pitch
 
-A support call often begins with "कहाँ दबाऊँ?" Dikhao shows the answer on the photo in the customer's language, and shows what each correct answer cost and when the stronger model was worth paying for.
+A support call often begins with "कहाँ दबाऊँ?" ViewBot shows the answer on the photo in the customer's language, and shows what each correct answer cost and when the stronger model was worth paying for.
 
 ## 90-second script
 

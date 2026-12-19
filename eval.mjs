@@ -1,5 +1,5 @@
 // node eval.mjs --check  validates fixtures without contacting a provider.
-// node --env-file=../dikhao.env eval.mjs  makes 36 billable calls.
+// node --env-file=../viewbot.env eval.mjs  makes 36 billable calls.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';

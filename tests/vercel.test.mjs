@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import handler from '../api/guide.mjs';
 
-const call = (init) => handler.fetch(new Request('https://dikhao.test/api/guide', init));
+const call = (init) => handler.fetch(new Request('https://viewbot.test/api/guide', init));
 const post = (body, type = 'application/json') => call({ method: 'POST', headers: { 'Content-Type': type }, body });
 
 test('Vercel function: status, guards, and a free answer with no model call', async () => {

@@ -1,4 +1,4 @@
-// Dikhao server: the static page plus POST /api/guide. No dependencies.
+// ViewBot server: the static page plus POST /api/guide. No dependencies.
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -124,5 +124,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const port = Number(process.env.PORT) || 5180;
   const host = process.env.HOST || '127.0.0.1'; // this endpoint spends an API key, so it stays off the network unless HOST says otherwise
   http.createServer((req, res) => onRequest(req, res).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); }))
-    .listen(port, host, () => console.log(`Dikhao on http://${host}:${port} · GEMINI_API_KEY set: ${process.env.GEMINI_API_KEY ? 'yes' : 'no'}`));
+    .listen(port, host, () => console.log(`ViewBot on http://${host}:${port} · GEMINI_API_KEY set: ${process.env.GEMINI_API_KEY ? 'yes' : 'no'}`));
 }

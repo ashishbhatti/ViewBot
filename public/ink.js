@@ -8,7 +8,7 @@
     return blend(blend(p,q,t),blend(q,r,t),t);
   }
 
-  window.drawDikhaoInk = (canvas,box,label,progress=1) => {
+  window.drawViewBotInk = (canvas,box,label,progress=1) => {
     const c=canvas.getContext('2d'), w=canvas.width, h=canvas.height;
     if (!c || !w || !h) return;
     c.save();

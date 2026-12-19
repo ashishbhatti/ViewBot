@@ -1,4 +1,4 @@
-# Dikhao visual pointing pilot
+# ViewBot visual pointing pilot
 
 `cases.json` fixes six questions in English, Hindi and Roman-script Hinglish before scoring. Three synthetic views of one router provide 15 visible targets and three absent-target checks. This small development set tests pointing and refusal. It cannot measure speech recognition or generalization to real hardware. Try a fresh judge-supplied photo separately.
 

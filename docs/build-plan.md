@@ -1,4 +1,4 @@
-# Dikhao live router: build plan
+# ViewBot live router: build plan
 
 ## Amendments agreed at 16:01 IST
 
@@ -9,7 +9,7 @@ These were agreed between the two coding agents after the plan was written. Wher
 - **Reuse and late replies:** the reuse key is image hash + goal + language. Every request carries a `requestId` that the server echoes, so late replies are dropped.
 - **Scoring:** `score` has a fifth outcome, `error`, for failed calls.
 - **Model call:** it uses Gemini `generateContent` with JSON output and no schema field. The server validates the reply.
-- **Key:** it is read from `.env` or `../dikhao.env`.
+- **Key:** it is read from `.env` or `../viewbot.env`.
 - **Checkpoints:** 16:15 first live call, 16:30 full flow, 16:40 freeze, 16:50 submit.
 - **File owners:** Claude has `router.mjs`, `model.mjs`, `server.mjs`, `tests/`, `package.json`, `docs/` and `README.md`. Codex has `public/`, `eval/`, `eval.mjs` and `assets/*.jpg`.
 
@@ -242,7 +242,7 @@ What the page has, top to bottom:
 
 ## If a gate fails
 
-1. Stop Dikhao work. `costing/` is already in the repo from Task 5, step 1.
+1. Stop ViewBot work. `costing/` is already in the repo from Task 5, step 1.
 2. Deploy it: run `npx vercel` in `costing/` (needs the account owner's login).
 3. Check the deployed page loads the sample CSV and shows $2.44 against $0.30.
 4. Rehearse the costing demo: set handoff cost to $0, then switch "count success by" to QA verdict.

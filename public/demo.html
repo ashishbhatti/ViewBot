@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1b2a">
 <meta name="referrer" content="no-referrer">
-<title>Dikhao • Immersive guide</title>
+<title>ViewBot • Immersive guide</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="demo.css">
 <script src="tracker.js" defer></script>
@@ -21,7 +21,7 @@
     <canvas id="ink" aria-hidden="true"></canvas>
   </div>
   <header>
-    <a class="home" href="/" title="Back to the guide"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 15V7q0-3 3-3h8m10 0h8q3 0 3 3v8M4 25v8q0 3 3 3h8" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M14 14 37 23l-10 4-4 10Z" fill="currentColor"/></svg>Dikhao</a>
+    <a class="home" href="/" title="Back to the guide"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 15V7q0-3 3-3h8m10 0h8q3 0 3 3v8M4 25v8q0 3 3 3h8" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M14 14 37 23l-10 4-4 10Z" fill="currentColor"/></svg>ViewBot</a>
     <span id="source">Sample</span>
     <nav>
       <button id="camera" aria-label="Start camera" title="Camera"><i data-icon="camera"></i><span>Camera</span></button>
@@ -35,7 +35,7 @@
   </header>
   <aside id="companion">
     <div class="glass">
-      <div class="name"><span class="beacon"></span>Dikhao <small id="state">AI guide</small></div>
+      <div class="name"><span class="beacon"></span>ViewBot <small id="state">AI guide</small></div>
       <canvas id="wave" width="540" height="140" aria-hidden="true"></canvas>
       <p id="words" aria-live="polite" lang="hi">क्या ढूँढना है?</p>
       <button id="route" hidden aria-label="View routing details"></button>
@@ -49,7 +49,7 @@
   <footer>
     <form id="ask">
       <select id="lang" aria-label="Language"><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option><option value="en">English</option></select>
-      <input id="question" lang="hi" type="text" maxlength="320" autocomplete="off" aria-label="Ask Dikhao" placeholder="अपना सवाल पूछें">
+      <input id="question" lang="hi" type="text" maxlength="320" autocomplete="off" aria-label="Ask ViewBot" placeholder="अपना सवाल पूछें">
       <button type="button" id="mic" hidden aria-label="Speak and ask" title="Speak and ask"><i data-icon="mic"></i></button>
       <button id="go" type="submit" aria-label="Show me" title="दिखाओ" disabled><i data-icon="arrow"></i></button>
     </form>
@@ -58,7 +58,7 @@
   <dialog id="details">
     <button id="close" aria-label="Close"><i data-icon="x"></i></button>
     <h2>Immersive guide</h2>
-    <p><a href="showcase.mp4" download="Dikhao-Showcase.mp4">Download the 24-second demo</a> · 5 MB</p>
+    <p><a href="showcase.mp4" download="ViewBot-Showcase.mp4">Download the 24-second demo</a> · 5 MB</p>
     <p>Choose a camera, window or photo. Each question sends one frame and your words to Gemini. Check for private information first. Voice input asks as soon as you finish speaking. Your browser may use an online speech service.</p>
     <p>The mark follows small movements locally. A fast pan, tilt or loss of detail can break tracking. Ask again if the mark drifts. Stop ends sharing.</p>
     <div id="history"></div>

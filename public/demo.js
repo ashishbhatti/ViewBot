@@ -34,7 +34,7 @@ Object.assign(paths,{
 const $=id=>document.getElementById(id);
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 const q=$('question'),go=$('go'),still=$('still'),feed=$('feed'),ink=$('ink'),lang=$('lang');
-const track=window.DikhaoTracker, synth=window.speechSynthesis;
+const track=window.ViewBotTracker, synth=window.speechSynthesis;
 const choices=[
  {url:'pipe.jpg',title:'Leaking pipe',ask:['पाइप से पानी कहाँ टपक रहा है?','Pipe se paani kahan tapak raha hai?','Where is the water dripping from the pipe?']},
  {url:'assets/open.jpg',title:'Router',ask:['इंटरनेट की तार कहाँ लगेगी?','Internet ki taar kahan lagegi?','Where does the internet cable go?']}
@@ -101,7 +101,7 @@ function refresh(){
 }
 function clearGuide(){
   version++;stopSpeech();busy=false;response=null;position=null;track.reset();
-  drawDikhaoInk(ink,[],null,0);layout(null);
+  drawViewBotInk(ink,[],null,0);layout(null);
   $('route').hidden=true;
   message(readyText());refresh();
 }
@@ -175,7 +175,7 @@ function startInk(){
 }
 function lose(){
   track.reset();position=null;response=null;stopSpeech();layout(null);
-  drawDikhaoInk(ink,[],null,0);
+  drawViewBotInk(ink,[],null,0);
   message(sayIn('तस्वीर हिल गई। स्थिर रखकर फिर पूछें।','Camera ko stable rakhkar phir poochho.','Hold the view steady and ask again.'),'Tracking paused');
   refresh();
 }
@@ -260,7 +260,7 @@ function tick(time){
     }
     if(position&&dirty){
       const progress=reduce?1:Math.min(1,(time-drawFrom)/1240);
-      drawDikhaoInk(ink,position,response.label,progress);dirty=progress<1;
+      drawViewBotInk(ink,position,response.label,progress);dirty=progress<1;
     }
   }
   requestAnimationFrame(tick);

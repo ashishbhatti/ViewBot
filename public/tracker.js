@@ -1,6 +1,6 @@
 // Local translation tracker. A fixed template avoids gradually drifting to a
 // different object. Loss is final until the user requests a fresh pointer.
-window.DikhaoTracker = (() => {
+window.ViewBotTracker = (() => {
   'use strict';
   const small = document.createElement('canvas');
   const ctx = small.getContext('2d', {willReadFrequently: true});

@@ -1,6 +1,6 @@
-# Dikhao
+# ViewBot
 
-Ask in your own language, see where to look. Dikhao routes each request to the cheapest model that can answer it and shows what that cost.
+Ask in your own language, see where to look. ViewBot routes each request to the cheapest model that can answer it and shows what that cost.
 
 **Status:** as of 16:17 IST on 19 Dec 2026 the full flow works in the browser with live models: a ring on the right port, a line in the chosen language, and a routing row with tokens, time and cost. 25 tests pass. The spoken voice was not checked by ear, and the 18-case comparison has not been run yet.
 

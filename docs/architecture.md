@@ -1,6 +1,6 @@
-# Dikhao architecture
+# ViewBot architecture
 
-Dikhao takes a photo and a goal in Hindi, Hinglish or English, and answers with a ring on the right spot plus one spoken line. Code decides which model handles each request, and the page shows the route, the reason and the cost.
+ViewBot takes a photo and a goal in Hindi, Hinglish or English, and answers with a ring on the right spot plus one spoken line. Code decides which model handles each request, and the page shows the route, the reason and the cost.
 
 ## Flow
 
@@ -80,7 +80,7 @@ Cost per correct pointer = known cost of all calls ÷ number of correct. With ze
 
 ## Safety choices
 
-- The API key stays on the server, in `.env` or `../dikhao.env`. It is never sent to the browser or committed.
+- The API key stays on the server, in `.env` or `../viewbot.env`. It is never sent to the browser or committed.
 - The server binds to `127.0.0.1` unless told otherwise.
 - A $0.50 session budget stops model calls once reached.
 - The image is treated as data. The model is told to ignore instructions inside it.
