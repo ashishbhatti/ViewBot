@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
   "buildCommand": "mkdir -p public/assets && cp -R assets/. public/assets/",
   "outputDirectory": "public",
   "rewrites": [{ "source": "/api/status", "destination": "/api/guide" }],

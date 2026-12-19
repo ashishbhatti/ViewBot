@@ -88,7 +88,7 @@ There is also a full-window version at http://localhost:5180/demo.html, with ani
 
 A deployed copy is served over HTTPS, so a phone browser can use the camera for `/live.html` and `/demo.html`.
 
-1. In Vercel, import the GitHub repo. Choose the framework preset "Other". There are no settings to change, because `vercel.json` covers them.
+1. In Vercel, import the GitHub repo. There are no settings to change, because `vercel.json` covers them. Vercel may suggest its "Node" preset because it sees `server.mjs`; `vercel.json` sets the preset to "Other", which is what makes it a static site with one function.
 2. In the project's Settings, under Environment Variables, add `GEMINI_API_KEY`, then redeploy. The person deploying does this themselves. The key never goes in the repo.
 3. Open the HTTPS address on the phone and allow the camera.
 

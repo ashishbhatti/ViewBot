@@ -27,6 +27,8 @@ test('vercel.json points status at the guide function and ships the sample photo
   assert.deepEqual(cfg.rewrites, [{ source: '/api/status', destination: '/api/guide' }]);
   assert.ok(existsSync(new URL('../api/guide.mjs', import.meta.url)));
   assert.equal(cfg.outputDirectory, 'public');
+  // Without this, Vercel sees server.mjs, picks its Node preset and bundles public/app.js as a server.
+  assert.strictEqual(cfg.framework, null);
   assert.match(cfg.buildCommand, /cp -R assets\/\. public\/assets\//);
   assert.ok(existsSync(new URL('../assets/open.jpg', import.meta.url)));
   // The pages load these as modules, so they must be served as JavaScript.
