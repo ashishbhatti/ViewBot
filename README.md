@@ -2,7 +2,7 @@
 
 Ask in your own language, see where to look. ViewBot routes each request to the cheapest model that can answer it and shows what that cost.
 
-**Status:** as of 17:20 IST on 19 Dec 2026 the photo guide, Live mode and the full-window demo all work in the browser with live models: a mark on the right spot, a line in the chosen language, and a routing row with tokens, time and cost. Live mode was confirmed on a laptop camera. Not done or not checked: the spoken voice has not been confirmed by ear, the 18-case comparison has not been run. It is deployed at https://view-bot-nu.vercel.app.
+**Status:** as of 17:20 IST on 19 Dec 2026 the photo guide, Live mode and the full-window demo all work in the browser with live models: a mark on the right spot, a line in the chosen language, and a routing row with tokens, time and cost. Live mode was confirmed on a laptop camera. Not done or not checked: the spoken voice has not been confirmed by ear, and the 18-case comparison has not been run. It is deployed at https://view-bot-nu.vercel.app.
 
 ViewBot was called Dikhao until 17:00 IST on 19 Dec 2026. Older commits and the agents' log use that name.
 
