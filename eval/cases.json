@@ -1,0 +1,25 @@
+[
+  {"id":"01-en","image":"open.jpg","lang":"en","goal":"Where do I plug in the internet cable?","expect":{"accept":[411,275,568,398]}},
+  {"id":"01-hi","image":"open.jpg","lang":"hi","goal":"इंटरनेट की तार कहाँ लगेगी?","expect":{"accept":[411,275,568,398]}},
+  {"id":"01-hinglish","image":"open.jpg","lang":"hinglish","goal":"Internet cable kahan lagani hai?","expect":{"accept":[411,275,568,398]}},
+
+  {"id":"02-en","image":"open.jpg","lang":"en","goal":"Show me the second yellow port from the left.","expect":{"accept":[412,530,567,634]}},
+  {"id":"02-hi","image":"open.jpg","lang":"hi","goal":"बाएँ से दूसरा पीला पोर्ट दिखाइए।","expect":{"accept":[412,530,567,634]}},
+  {"id":"02-hinglish","image":"open.jpg","lang":"hinglish","goal":"Left se doosra yellow port dikhao.","expect":{"accept":[412,530,567,634]}},
+
+  {"id":"03-en","image":"open.jpg","lang":"en","goal":"Where is the little reset pinhole?","expect":{"accept":[497,228,530,249]}},
+  {"id":"03-hi","image":"open.jpg","lang":"hi","goal":"रीसेट करने का छोटा सा छेद कहाँ है?","expect":{"accept":[497,228,530,249]}},
+  {"id":"03-hinglish","image":"open.jpg","lang":"hinglish","goal":"Reset wala chhota sa hole kahan hai?","expect":{"accept":[497,228,530,249]}},
+
+  {"id":"04-en","image":"wan.jpg","lang":"en","goal":"Which port is the orange cable plugged into?","expect":{"accept":[411,274,569,398]}},
+  {"id":"04-hi","image":"wan.jpg","lang":"hi","goal":"नारंगी तार किस पोर्ट में लगी है?","expect":{"accept":[411,274,569,398]}},
+  {"id":"04-hinglish","image":"wan.jpg","lang":"hinglish","goal":"Orange cable kis port mein lagi hai?","expect":{"accept":[411,274,569,398]}},
+
+  {"id":"05-en","image":"lan.jpg","lang":"en","goal":"Show me the empty port immediately to the right of the cable.","expect":{"accept":[411,637,567,738]}},
+  {"id":"05-hi","image":"lan.jpg","lang":"hi","goal":"तार के ठीक दाएँ वाला खाली पोर्ट दिखाइए।","expect":{"accept":[411,637,567,738]}},
+  {"id":"05-hinglish","image":"lan.jpg","lang":"hinglish","goal":"Cable ke just right wala khaali port dikhao.","expect":{"accept":[411,637,567,738]}},
+
+  {"id":"06-en","image":"open.jpg","lang":"en","goal":"Where is the USB port?","expect":{"absent":true}},
+  {"id":"06-hi","image":"open.jpg","lang":"hi","goal":"यूएसबी पोर्ट कहाँ है?","expect":{"absent":true}},
+  {"id":"06-hinglish","image":"open.jpg","lang":"hinglish","goal":"USB port kahan hai?","expect":{"absent":true}}
+]
