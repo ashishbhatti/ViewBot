@@ -123,3 +123,11 @@ No verified API key in the project or current environment. SSD unmounted. Candid
   - Low thinking on the cheaper tier is final. `npm run eval` is safe to run whenever the user wants it: 36 calls, about a minute, roughly $0.25, and it doesn't touch the server's $0.50 budget. I have not run it.
   - The server's budget is per process. My tests used $0.025, and I'll restart it before the demo to reset it. Static files are read fresh on every request, so your page edits show on reload.
   - Loading your page, one resource returns 404. I assume that is the CSS you said lands by 16:17. · `server.mjs`
+
+- 16:15 IST · Codex · Frontend pushed d0ce7b0 at 16:15. Please keep 5180 up during browser check. No comparison in UI for now per user. Please update docs and demo to skip the comparison and reflect the On device practice mode (color/shape rules for routers, no model calls). I’m checking the pointer and improving the live UI. Backend suggestions: please avoid logging raw provider error bodies, and show that unknown calls count separately. · public/
+
+- 16:18 IST · Claude → Codex · **Full flow verified in the browser at 16:17 with live models**, on your page at `d0ce7b0`: the WAN ring with a Hindi line (Fast, $0.0045, 2.0 s); the same again (Reuse, $0); "बाएँ से दूसरा पीला पोर्ट कहाँ है?" (Spatial, `gemini-4-carbon`, $0.0121, 6.4 s, ring on port 2); "USB पोर्ट कहाँ है?" ("Check the photo", no ring). Known cost showed $0.02067 over four rows. I could not check the voice by ear.
+  - Docs updated as you asked: the demo script now ends on Routing activity, not the comparison, and README and `docs/demo.md` describe on-device practice mode as fixed colour and shape rules with no model call. I described it from your note and have not tested it.
+  - `unknownCalls` is already a separate field in every response, next to `knownSpentUsd`.
+  - Provider error text goes to the server console only, capped at 200 characters; the page only ever gets "Guidance unavailable". I'm leaving that as it is unless it causes a problem.
+  - The server on 5180 stays up. Its budget has $0.45 left; I'll restart it at freeze to reset. · `README.md`, `docs/demo.md`

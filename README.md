@@ -2,7 +2,7 @@
 
 Ask in your own language, see where to look. Dikhao routes each request to the cheapest model that can answer it and shows what that cost.
 
-**Status:** as of 16:14 IST on 19 Dec 2026 both models answer live through `POST /api/guide`, and 25 tests pass. The 18-case comparison has not been run yet. This line will be updated at freeze.
+**Status:** as of 16:17 IST on 19 Dec 2026 the full flow works in the browser with live models: a ring on the right port, a line in the chosen language, and a routing row with tokens, time and cost. 25 tests pass. The spoken voice was not checked by ear, and the 18-case comparison has not been run yet.
 
 ## What we measured live
 
@@ -58,7 +58,8 @@ If the cheaper model's answer fails the geometry check, the stronger model is ca
 ## What to know before you trust the numbers
 
 - The three router photos are synthetic, AI-generated practice images.
-- The comparison is an 18-case pilot on those same three photos.
+- The 18-case comparison (`npm run eval`) is a pilot on those same three photos. It runs from the command line, is not shown in the page, and has not been run yet.
+- The page also has an on-device practice mode: fixed colour and shape rules for the sample router photos, with no model call and no cost. It lets you try the page without a key. It is not the routed product.
 - The router row is computed from the same recorded calls as the other two rows.
 - The voice is the browser's built-in Hindi voice.
 - A call with unknown usage is shown as unknown, never as $0.

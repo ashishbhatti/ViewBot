@@ -11,7 +11,15 @@ A support call often begins with "कहाँ दबाऊँ?" Dikhao shows th
 3. Ask for "LAN 2". It stays on the cheaper model, because a printed number is a label. Then ask for the second yellow port from the left. That row shows the stronger model and the reason.
 4. Ask for the USB port. No ring appears, and it says it can't see one.
 5. A judge photographs something with ports or buttons and asks for one of them.
-6. Scroll to the comparison: cost per correct pointer for the cheaper model, the stronger model and the router, split by language.
+6. Scroll to Routing activity. Each row shows the route, the reason, the model, tokens, time and cost, with the known total above. Point at the cheaper and stronger rows side by side: about $0.004 and 2 seconds against about $0.012 and 6 seconds.
+
+All of steps 1 to 4 were run in the browser with live models at 16:17 IST on 19 Dec 2026.
+
+## Before the demo
+
+- Restart the server (`npm start`). Each run has a $0.50 spending cap, and a restart resets it. A cheaper-model request costs about $0.005 and a stronger one about $0.012.
+- To let a judge use their own phone on the same Wi-Fi, start with `HOST=0.0.0.0 npm start` and open `http://<this laptop's IP>:5180` on the phone. By default the server only answers on this laptop.
+- Check that the laptop has a Hindi voice installed. Without one the Hindi line still shows as text.
 
 ## What is live, what is synthetic, what is not built
 
@@ -22,7 +30,8 @@ A support call often begins with "कहाँ दबाऊँ?" Dikhao shows th
 | Cost per request and running total | Live. Computed from the token counts each call returns |
 | Hindi voice | The browser's built-in voice. Check it on the demo machine before the demo |
 | The three router photos | Synthetic. They are AI-generated practice images |
-| The comparison | An 18-case pilot on those same three photos |
+| On-device practice mode | Fixed colour and shape rules for the sample router photos. No model call and no cost. It is for trying the page without a key, and the page labels it |
+| The 18-case comparison | Not in the page and not run yet. `npm run eval` runs it from the command line on those same three photos |
 | Router row in the comparison | Computed from the same recorded calls as the other two rows |
 | Android overlay | Not built |
 | Maya voice | Not built |
