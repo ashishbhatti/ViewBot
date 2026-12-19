@@ -21,7 +21,9 @@ const paths={
  pointer:'M4 3l16 7-7 3-3 7Z M13 13l7 7',
  x:'M6 6l12 12m0-12L6 18',
  lock:'M7 10V7a5 5 0 0 1 10 0v3M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2 M12 15v2',
- play:'M6 4v16l14-8Z'
+ play:'M6 4v16l14-8Z',
+ zoom:'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l6 6M7 10h6M10 7v6',
+ unzoom:'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l6 6M7 10h6'
 };
 function icon(name){
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
@@ -48,17 +50,48 @@ let screenPhoto=false,loadingImage=false;
 let practice=location.protocol==='file:',modelReady=null;
 let queries=0,unknown=0,subtotal=0,toastID;
 const speakAPI=window.speechSynthesis;
+// Chrome fills the voice list asynchronously. Warm it up before the first answer.
+speakAPI?.getVoices();
+let speechTicket=0;
 const words=()=>messages[lang.value];
+const t=(en,hi,hinglish=en)=>lang.value==='hi'?hi:lang.value==='hinglish'?hinglish:en;
+function languageUI(){
+  const put=(selector,text)=>{const node=document.querySelector(selector);node.textContent=text;node.lang=lang.value==='hi'?'hi':'en'};
+  put('.headline p',t('Ask in your language. See where to look.','अपनी भाषा में पूछें। जवाब तस्वीर पर देखें।','Apni bhasha mein poochho. Photo par dekho.'));
+  put('#takePhoto span',t('Take photo','फ़ोटो लें','Photo lo'));
+  put('#pick span',t('Upload photo','फ़ोटो चुनें','Photo chuno'));
+  put('#pickScreen span',t('Screen','स्क्रीन'));
+  put('#askHeading',t('Ask Dikhao','दिखाओ से पूछें','Dikhao se poochho'));
+  put('#examples h3',t('Try asking','ये भी पूछ सकते हैं','Ye bhi poochho'));
+  put('#sound span',voice?t('Voice on','आवाज़ चालू'):t('Voice off','आवाज़ बंद'));
+  put('#disclosure span',practice
+    ?t('Practice uses colors and shapes on this device. No AI calls.','अभ्यास में फ़ोटो इसी डिवाइस पर रहती है। रंग और आकार से पोर्ट मिलते हैं।','Practice mein photo isi device par rehti hai. Koi AI call nahi.')
+    :t('Your photo and question may be sent to Gemini when you ask.','सवाल पूछने पर आपकी फ़ोटो और सवाल Gemini को भेजे जा सकते हैं।','Poochhne par photo aur sawaal Gemini ko bheje ja sakte hain.'));
+  el('mic').title=t('Speak your question','अपना सवाल बोलें','Apna sawaal bolo');
+  el('mic').setAttribute('aria-label',el('mic').title);
+  goal.setAttribute('aria-label',words().question);
+  setSourceButtons();
+}
 function toast(s){clearTimeout(toastID);el('toast').textContent=s;el('toast').hidden=false;toastID=setTimeout(()=>el('toast').hidden=true,4400)}
-function speak(line){
+async function speak(line){
   if(!voice||!line)return;
-  const v=rev;
-  const unavailable=()=>{if(rev===v)el('voiceHint').textContent='No matching voice available. The instruction is shown above.'};
+  const v=rev,ticket=++speechTicket;
+  el('voiceHint').textContent='';
+  const unavailable=()=>{if(rev===v)el('voiceHint').textContent=t('No matching voice available. The instruction is shown above.','इस डिवाइस पर हिंदी आवाज़ उपलब्ध नहीं है। जवाब ऊपर पढ़ें।','Is device par Hindi voice nahi mili. Jawab upar padhein.')};
   if(!speakAPI||!window.SpeechSynthesisUtterance)return unavailable();
   try{
-    const locale=lang.value==='en'?'en-IN':'hi-IN', all=speakAPI.getVoices();
-    const available=all.filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(locale.slice(0,2)+'-'));
-    if(all.length&&!available.length)return unavailable();
+    const locale=lang.value==='en'?'en-IN':'hi-IN';
+    if(!speakAPI.getVoices().length&&speakAPI.addEventListener){
+      await new Promise(resolve=>{
+        const finish=()=>{clearTimeout(timer);speakAPI.removeEventListener('voiceschanged',finish);resolve()};
+        const timer=setTimeout(finish,850);
+        speakAPI.addEventListener('voiceschanged',finish);
+      });
+      if(!voice||rev!==v||ticket!==speechTicket)return;
+    }
+    const all=speakAPI.getVoices();
+    const available=all.filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(locale.slice(0,2)+'-')&&(!practice||x.localService));
+    if((practice||all.length)&&!available.length)return unavailable();
     speakAPI.cancel();
     const u=new SpeechSynthesisUtterance(line);
     u.lang=locale;u.rate=.94;
@@ -72,8 +105,9 @@ function listeningStop(){
  if(listening){listening=false;speechInput?.abort();el('mic').classList.remove('listening')}
 }
 function wipe(){
-  rev++;request?.abort();request=null;listeningStop();speakAPI?.cancel();
-  hint=null;showMark=true;draw();el('reply').hidden=true;el('examples').hidden=false;
+  // A submitted call can still be billed. Retire its pointer, but let its cost reach the log.
+  rev++;request=null;listeningStop();speakAPI?.cancel();
+  hint=null;showMark=true;zoomed=false;fit();el('reply').hidden=true;el('examples').hidden=false;
   el('voiceHint').textContent='';el('say').textContent='';el('statusFlag').hidden=true;
   el('sendLabel').textContent=words().send;send.classList.remove('busy');send.removeAttribute('aria-busy');send.disabled=!jpeg||loadingImage;
 }
@@ -90,7 +124,7 @@ function examples(){
 }
 function setSourceButtons(){
  document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===current));
- el('photoTag').querySelector('span').textContent=current==='upload'?(screenPhoto?'Screen capture':'Your photo'):'Sample photo';
+ el('photoTag').querySelector('span').textContent=current==='upload'?(screenPhoto?t('Screen capture','स्क्रीन'):t('Your photo','आपकी फ़ोटो','Aapki photo')):t('Sample photo','नमूना','Sample photo');
 }
 async function source(name,file,isScreen=false){
   const id=++loadId;
@@ -111,6 +145,7 @@ async function source(name,file,isScreen=false){
     if(!url.startsWith('data:image/jpeg')||url.length>1900000)throw Error();
     const defaultPrompt=Object.values(messages).some(x=>x.ideas.includes(goal.value));
     jpeg=url;current=name;screenPhoto=isScreen;
+    el('stage').classList.toggle('portrait',img.naturalHeight>img.naturalWidth*1.15);
     photo.src=url;photo.alt=file?(isScreen?'Your selected screen':'Your selected photo'):practicePhotos[name];
     if(file&&defaultPrompt)goal.value='';
     else if(!file&&(!goal.value||defaultPrompt))goal.value=words().ideas[name==='open'?0:3];
@@ -118,17 +153,35 @@ async function source(name,file,isScreen=false){
     if(file)goal.focus();
   }catch{
     if(loadId!==id)return;
-    send.disabled=!jpeg;toast('Could not read the picture. Use a smaller JPEG, PNG or WebP photo.');
+    send.disabled=!jpeg;toast(t('Could not read the picture. Use a smaller JPEG, PNG or WebP photo.','फ़ोटो खुल नहीं पाई। छोटी JPEG, PNG या WebP फ़ोटो चुनें।','Photo nahi khuli. Chhoti JPEG, PNG ya WebP file chuno.'));
   }finally{
     if(temp)URL.revokeObjectURL(temp);
     if(loadId===id){loadingImage=false;send.disabled=!jpeg}
   }
 }
+// Magnification changes only the visible crop. The next question still uses the full photo.
+let zoomed=false,view={w:0,h:0,left:0,top:0};
 function fit(){
  const s=el('stage'),f=el('frame');
- if(!inputCanvas.width||!s.clientWidth)return;
- const scale=Math.min(s.clientWidth/inputCanvas.width,s.clientHeight/inputCanvas.height);
- f.style.width=Math.floor(scale*inputCanvas.width)+'px';f.style.height=Math.floor(scale*inputCanvas.height)+'px';draw();
+ const sw=s.clientWidth,sh=s.clientHeight,iw=inputCanvas.width,ih=inputCanvas.height;
+ if(!iw||!ih||!sw||!sh)return;
+ const normal=Math.min(sw/iw,sh/ih);
+ const [y1,x1,y2,x2]=hint?.box||[0,0,1000,1000];
+ const close=Math.min(normal*4,sw*360/(iw*(x2-x1)),sh*360/(ih*(y2-y1)));
+ const zoom=el('zoom');
+ zoom.hidden=!hint||close<normal*1.12;
+ if(zoom.hidden)zoomed=false;
+ zoom.setAttribute('aria-pressed',zoomed);
+ zoom.innerHTML=zoomed?icon('unzoom')+t('Full photo','पूरी फ़ोटो','Poori photo'):icon('zoom')+t('Close-up','पास से देखें','Paas se dekho');
+ el('photoTag').hidden=zoomed||!!hint;
+ const scale=zoomed?close:normal;
+ const w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
+ const left=Math.max(0,Math.min(w-sw,Math.round(w*(x1+x2)/2000-sw/2)));
+ const top=Math.max(0,Math.min(h-sh,Math.round(h*(y1+y2)/2000-sh/2)));
+ view={w,h,left,top};
+ f.style.width=Math.min(sw,w)+'px';f.style.height=Math.min(sh,h)+'px';
+ Object.assign(photo.style,{width:w+'px',height:h+'px',left:-left+'px',top:-top+'px'});
+ draw();
 }
 function valid(b){
  return Array.isArray(b)&&b.length===4&&b.every(n=>Number.isInteger(n)&&n>=0&&n<=1000)&&b[2]>b[0]&&b[3]>b[1];
@@ -140,9 +193,10 @@ function draw(){
   if(!hint||!showMark||!w||!h)return;
   const c=overlay.getContext('2d');c.scale(ratio,ratio);
   const [y1,x1,y2,x2]=hint.box;
-  const x=w*(x1+x2)/2000,y=h*(y1+y2)/2000;
-  const rx=Math.max(8,w*(x2-x1)/2000),ry=Math.max(8,h*(y2-y1)/2000);
+  const x=view.w*(x1+x2)/2000-view.left,y=view.h*(y1+y2)/2000-view.top;
   const color='#185afc', thick=Math.max(3,Math.min(5,w/155));
+  const radius=n=>Math.max(10,n+(n<18?thick+1:1));
+  const rx=radius(view.w*(x2-x1)/2000),ry=radius(view.h*(y2-y1)/2000);
   function line(){for(const [stroke,width] of [['#12295782',thick+4],['white',thick+2.2],[color,thick]]){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}}
   c.lineJoin=c.lineCap='round';c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*Math.PI);
   c.fillStyle='#1a55ff1a';c.fill();line();
@@ -170,13 +224,15 @@ function showReply(data,shouldSpeak){
   el('reply').hidden=false;el('examples').hidden=true;
   el('reply').classList.toggle('failure',!!data.error);
   hint=data.status==='guide'&&valid(data.box)&&!data.error?data:null;
-  el('replyTitle').textContent=data.error?'Guidance unavailable':hint?(practice?'On-device detection':data.label||'Your guide'):data.status==='done'?'Complete':'Check the photo';
-  el('say').lang=goal.lang;el('say').textContent=data.say||data.error||words().err;
+  el('replyTitle').textContent=data.error?t('Guidance unavailable','जवाब नहीं मिला','Jawab nahi mila'):
+    hint?(practice?t('On-device detection','डिवाइस पर पहचान','Device par pehchaan'):data.label||t('Your guide','यहाँ देखें','Yahaan dekhein')):
+    data.status==='done'?t('Complete','पूरा हुआ','Ho gaya'):t('Check the photo','फ़ोटो जाँचें','Photo dekhein');
+  el('say').lang=goal.lang;el('say').textContent=data.say||(lang.value==='en'&&data.error)||words().err;
   el('voiceHint').textContent='';el('replay').hidden=!!data.error;
-  el('marks').innerHTML=icon('eye')+' Hide mark';
+  el('marks').innerHTML=icon('eye')+t('Hide mark','निशान छिपाएँ','Nishaan chhupao');
   el('receipt').hidden=practice;
   if(!practice)renderReceipt(data);
-  draw();if(shouldSpeak&&!data.error)speak(data.say);
+  fit();if(shouldSpeak&&!data.error)speak(data.say);
 }
 function money(n){return Number.isFinite(n)&&n>=0?'$'+(n===0?'0.00':n.toFixed(6).replace(/0+$/,'').replace(/\.$/,'')):'Unknown'}
 const routeNames={cheap:'Fast',strong:'Spatial',reuse:'Reuse',ask:'Clarify',error:'Error'};
@@ -227,7 +283,7 @@ async function ask(e){
   e?.preventDefault();if(!jpeg||request||send.disabled)return;wipe();
   const q=goal.value.trim();
   if(!q){goal.focus();return toast(words().empty)}
-  const id=rev,t=performance.now();
+  const id=rev,started=performance.now();
   if(practice){
     const result=window.findPorts?.(ctx.getImageData(0,0,inputCanvas.width,inputCanvas.height),q,lang.value);
     return showReply(result||{status:'ask',say:words().unknown},true);
@@ -237,35 +293,36 @@ async function ask(e){
   send.disabled=true;send.setAttribute('aria-busy','true');
   el('statusFlag').textContent=words().loading;el('statusFlag').hidden=false;
   send.classList.add('busy');el('sendLabel').textContent=words().loading;
+  let result;
   try{
     const res=await fetch('/api/guide',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({goal:q,lang:lang.value,jpeg,requestId:id}),signal:controller.signal});
     const data=await res.json();
-    if(id!==rev)return;
     if(!res.ok||data.requestId!==id){
       throw Error(!res.ok?'request':'outdated');
     }
     if(data.status==='guide'&&!valid(data.box))Object.assign(data,{box:[],status:'ask',error:'Invalid location',say:words().err});
-    record(data,performance.now()-t);showReply(data,true);
+    result=data;
   }catch{
-    if(id!==rev)return;
-    const error={status:'ask',error:'Guidance unavailable',say:words().err,reason:'Request did not complete',costUsd:null};
-    record(error,performance.now()-t);showReply(error,false);
+    result={status:'ask',error:'Guidance unavailable',say:words().err,reason:'Request did not complete',costUsd:null};
   }finally{
     clearTimeout(timeout);
     if(id===rev){request=null;el('statusFlag').hidden=true;send.disabled=false;send.removeAttribute('aria-busy');send.classList.remove('busy');el('sendLabel').textContent=words().send}
   }
+  if(id!==rev)result.reason='Earlier question · '+(result.reason||'Finished after an edit');
+  record(result,performance.now()-started);
+  if(id===rev)showReply(result,true);
 }
 function setMode(local){
   practice=local;
+  el('mic').hidden=local||!(window.SpeechRecognition||window.webkitSpeechRecognition);
   el('practice').setAttribute('aria-pressed',local);
   el('live').setAttribute('aria-pressed',!local);
   el('empty').querySelector('p').textContent=local?'On-device practice makes no model calls.':'Ask a question to see the model, route and cost.';
   el('live').disabled=location.protocol==='file:'||modelReady===false;
   el('modeText').textContent=local?'On device':'Gemini';
   el('mode').classList.toggle('practice',local);
-  el('disclosure').querySelector('span').textContent=local?'Practice uses colors and shapes on this device. No AI calls.':'Your photo and question may be sent to Gemini when you ask.';
-  wipe();examples();el('modes').close();
+  languageUI();wipe();examples();el('modes').close();
 }
 async function checkServer(){
   let state='Start the local Dikhao server to use Gemini.';
@@ -279,7 +336,7 @@ async function checkServer(){
         if(modelReady===false&&!practice)setMode(true);
       }
       state=modelReady===true?'A model key is configured.':modelReady===false?'Gemini needs a key. On-device practice is available.':'Live model access is unverified.';
-    }catch{}
+    }catch{state='Could not reach the server. On-device practice is available.'}
   }
   el('readyState').textContent=state;
 }
@@ -288,13 +345,13 @@ goal.oninput=wipe;
 goal.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();ask()}};
 lang.onchange=()=>{
   const old=Object.values(messages).map(x=>x.ideas.indexOf(goal.value)).find(i=>i>=0);
-  if(old!==undefined)goal.value=words().ideas[old];wipe();examples();
+  if(old!==undefined)goal.value=words().ideas[old];languageUI();wipe();examples();
 };
 el('pick').onclick=()=>el('upload').click();
 for(const id of ['pick','takePhoto','pickScreen'])el(id).addEventListener('click',listeningStop,true);
 if(window.setupCapture)window.setupCapture({
   photoButton:el('takePhoto'),screenButton:el('pickScreen'),fileInput:el('camera'),
-  onPhoto:file=>source('upload',file,file.name==='screen.png'),notify:toast
+  onPhoto:file=>source('upload',file,file.name==='screen.png'),notify:toast,translate:t
 });
 else el('takePhoto').onclick=()=>el('camera').click();
 for(const id of ['upload','camera'])el(id).onchange=e=>{const file=e.target.files[0];if(file)source('upload',file);e.target.value=''};
@@ -307,11 +364,16 @@ document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>source(b.data
 el('sound').onclick=()=>{
  voice=!voice;el('sound').setAttribute('aria-pressed',voice);
  el('sound').innerHTML=icon(voice?'volume':'mute')+'<span>Voice '+(voice?'on':'off')+'</span>';
- if(!voice)speakAPI?.cancel();else if(!el('reply').hidden)speak(el('say').textContent);
+ languageUI();
+ if(!voice){speechTicket++;speakAPI?.cancel()}else if(!el('reply').hidden)speak(el('say').textContent);
 };
 el('replay').onclick=()=>{if(!voice)el('sound').click();else speak(el('say').textContent)};
 el('resetReply').onclick=wipe;
-el('marks').onclick=()=>{showMark=!showMark;draw();el('marks').innerHTML=icon('eye')+(showMark?' Hide mark':' Show mark')};
+el('zoom').onclick=()=>{zoomed=!zoomed;fit()};
+el('marks').onclick=()=>{
+  showMark=!showMark;draw();
+  el('marks').innerHTML=icon('eye')+(showMark?t('Hide mark','निशान छिपाएँ','Nishaan chhupao'):t('Show mark','निशान दिखाएँ','Nishaan dikhao'));
+};
 el('expand').onclick=()=>{
  const large=el('stage').classList.toggle('expanded');document.body.classList.toggle('enlarged',large);
  el('expand').innerHTML=icon(large?'collapse':'expand');el('expand').setAttribute('aria-label',large?'Close photo':'Expand photo');fit()
@@ -332,7 +394,7 @@ if(Recognition){
    rec.lang=lang.value==='en'?'en-IN':'hi-IN';rec.continuous=false;rec.interimResults=false;
    rec.onresult=e=>{if(rec!==speechInput||!listening)return;goal.value=e.results[0][0].transcript;listening=false;el('mic').classList.remove('listening');ask()};
    rec.onend=()=>{if(rec===speechInput){listening=false;el('mic').classList.remove('listening')}};
-   rec.onerror=e=>{if(e.error!=='aborted'&&rec===speechInput)toast('Microphone unavailable. Type your question instead.')};
+   rec.onerror=e=>{if(e.error!=='aborted'&&rec===speechInput)toast(t('Microphone unavailable. Type your question instead.','माइक उपलब्ध नहीं है। अपना सवाल लिखें।','Mic nahi chal raha. Sawaal likhein.'))};
    try{rec.start();listening=true;el('mic').classList.add('listening');toast(words().hear)}catch{rec.onend();toast('Type your question instead.')}
  };
 }

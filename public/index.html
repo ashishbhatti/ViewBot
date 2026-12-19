@@ -47,6 +47,7 @@
           <span class="phototag" id="photoTag"><i data-icon="image"></i><span>Sample photo</span></span>
           <button id="expand" aria-label="Expand photo" class="glass" title="Expand photo"><i data-icon="expand"></i></button>
           <div id="statusFlag" hidden></div>
+          <button id="zoom" class="glass" hidden aria-pressed="false"></button>
           <button id="marks" class="glass" hidden><i data-icon="eye"></i> Hide mark</button>
         </div>
         <div class="samples" aria-label="Practice scenes">
@@ -56,7 +57,7 @@
         </div>
       </div>
       <div class="card ask">
-        <div class="panelTop"><h2><i data-icon="spark"></i>Ask Dikhao</h2><label class="selectWrap"><i data-icon="language"></i><select id="lang" aria-label="Response language"><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option><option value="en">English</option></select><i data-icon="down"></i></label></div>
+        <div class="panelTop"><h2><i data-icon="spark"></i><span id="askHeading">Ask Dikhao</span></h2><label class="selectWrap"><i data-icon="language"></i><select id="lang" aria-label="Response language"><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option><option value="en">English</option></select><i data-icon="down"></i></label></div>
         <form id="query">
           <div class="entry">
             <textarea id="goal" rows="2" spellcheck="false" aria-label="Question about the photo" maxlength="320" lang="hi">इंटरनेट की तार कहाँ लगेगी?</textarea>

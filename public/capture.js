@@ -1,6 +1,6 @@
 'use strict';
 // Local preview only. Only the user's explicit still selection goes to onPhoto.
-window.setupCapture = function setupCapture({photoButton, screenButton, fileInput, onPhoto, notify}) {
+window.setupCapture = function setupCapture({photoButton, screenButton, fileInput, onPhoto, notify, translate:t=en=>en}) {
   const media = navigator.mediaDevices;
   const canPreview = window.isSecureContext && window.HTMLDialogElement?.prototype.showModal &&
     'srcObject' in HTMLVideoElement.prototype && HTMLCanvasElement.prototype.toBlob;
@@ -22,15 +22,20 @@ window.setupCapture = function setupCapture({photoButton, screenButton, fileInpu
     dialog.setAttribute('aria-labelledby', 'captureTitle');
     dialog.setAttribute('aria-describedby', 'captureHint');
     dialog.innerHTML = `
-      <h2 id="captureTitle">${screen ? 'Screen preview' : 'Camera preview'}</h2>
+      <h2 id="captureTitle"></h2>
       <video muted playsinline disablepictureinpicture disableremoteplayback></video>
-      <p id="captureHint">${screen ? 'Check for private details. ' : ''}Only one still is selected. Nothing is sent until you ask.</p>
+      <p id="captureHint"></p>
       <div class="tools">
-        <button type="button" class="outline" autofocus>Cancel</button>
-        <button type="button" class="primary" disabled>${screen ? 'Use this frame' : 'Take photo'}</button>
+        <button type="button" class="outline" autofocus></button>
+        <button type="button" class="primary" disabled></button>
       </div>`;
+    dialog.querySelector('h2').textContent=screen?t('Screen preview','स्क्रीन का दृश्य'):t('Camera preview','कैमरे का दृश्य');
+    dialog.querySelector('p').textContent=(screen?t('Check for private details. ','निजी जानकारी छिपा लें। ','Private details chhupa lein. '):'')+
+      t('Only one frame is selected. Nothing is sent until you ask.','केवल एक तस्वीर चुनी जाएगी। सवाल पूछने तक कुछ नहीं भेजा जाएगा।','Sirf ek photo lenge. Sawaal poochhne tak kuch nahi bhejenge.');
+    dialog.querySelector('.outline').textContent=t('Cancel','रद्द करें');
     const video = dialog.querySelector('video');
     const confirm = dialog.querySelector('.primary');
+    confirm.textContent=screen?t('Use this frame','यह तस्वीर चुनें','Ye frame chuno'):t('Take photo','फ़ोटो लें','Photo lo');
     let stream, closed = false, saving = false;
     const stop = source => source?.getTracks().forEach(track => track.stop());
     function release() {
@@ -73,7 +78,7 @@ window.setupCapture = function setupCapture({photoButton, screenButton, fileInpu
         await onPhoto(file);
       } catch {
         close();
-        notify('Could not capture this frame. Try uploading a picture.');
+        notify(t('Could not capture this frame. Try uploading a picture.','तस्वीर नहीं ले पाए। कोई फ़ोटो चुनें।','Photo nahi le paaye. Koi photo chuno.'));
       } finally {
         canvas.width = canvas.height = 0;
       }
@@ -97,8 +102,8 @@ window.setupCapture = function setupCapture({photoButton, screenButton, fileInpu
       if (closed) return;
       close();
       if (!screen) photoButton.onclick = nativePhoto;
-      notify(screen ? 'Screen selection stopped. No picture was added.' :
-        'Camera unavailable. Choose Take photo again to use the file picker.');
+      notify(screen ? t('Screen selection stopped. No picture was added.','स्क्रीन साझा करना बंद हुआ। कोई तस्वीर नहीं जोड़ी गई।','Screen sharing band ho gayi. Photo nahi li.') :
+        t('Camera unavailable. Choose Take photo again to use the file picker.','कैमरा उपलब्ध नहीं है। फ़ोटो चुनें।','Camera nahi mila. Photo chuno.'));
     }
   }
 };

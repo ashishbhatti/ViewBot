@@ -251,3 +251,18 @@ progress::-moz-progress-bar{background:var(--blue)}
 @media(max-width:360px){
  .inputActions:has(#pickScreen:not([hidden])) .outline{font-size:11px}
 }
+#frame{overflow:hidden}
+#photo{position:absolute}
+#zoom{left:16px;bottom:16px;padding:9px 12px}
+#zoom svg{width:16px;height:16px}
+[lang=hi]{letter-spacing:normal}
+#askHeading{min-width:0}
+@media(max-width:700px){
+ #zoom{left:10px;bottom:10px;padding:7px 9px;font-size:11px}
+ .stage.portrait:not(.expanded){aspect-ratio:auto;height:clamp(290px,43dvh,465px)}
+}
+@media(max-width:450px){
+ #askHeading{font-size:16px}
+ .selectWrap i:first-child{display:none}
+ select{padding-left:10px}
+}
