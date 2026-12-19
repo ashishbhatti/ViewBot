@@ -24,7 +24,7 @@
 <body>
 <main>
   <h1>Dikhao Live</h1>
-  <p class="note">Point the camera, ask once. The ring updates when the view moves. <a href="/">Back to photo mode</a></p>
+  <p class="note"><span id="hint">Point the camera and ask once. The ring updates when the view moves.</span> <a id="back" href="/">Back to photo mode</a></p>
   <div class="bar">
     <label class="note" for="lang" hidden>Language</label>
     <select id="lang" aria-label="Language">
@@ -33,7 +33,7 @@
       <option value="en">English</option>
     </select>
     <input id="goal" type="text" aria-label="What should I find?" placeholder="कहाँ देखना है?" value="इंटरनेट की तार कहाँ लगेगी?">
-    <label class="note"><input id="voice" type="checkbox" checked> Voice</label>
+    <label class="note"><input id="voice" type="checkbox" checked> <span id="voiceLabel">Voice</span></label>
     <button id="start" type="button">Start camera</button>
   </div>
   <div class="stage">
@@ -42,7 +42,7 @@
   </div>
   <p id="say" role="status" aria-live="polite"></p>
   <p id="status">Stopped</p>
-  <p class="note">While Live is running, a frame is sent to Gemini each time the view or the question changes, and nothing is sent while the view is still. Each answer takes a few seconds. The live camera needs localhost or HTTPS.</p>
+  <p class="note" id="note">While Live is running, a frame is sent to Gemini each time the view or the question changes, and nothing is sent while the view is still. Each answer takes a few seconds. The live camera needs localhost or HTTPS.</p>
 </main>
 <script type="module" src="/live.js"></script>
 </body>

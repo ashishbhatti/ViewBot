@@ -1,8 +1,10 @@
 // Live mode: watch the camera, send a frame only when the view or the question changes.
 import { diff, decide, MOVED, MAX_CALLS } from './live-logic.mjs';
+import { STRINGS, detectLang } from './live-text.mjs';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video'), overlay = $('overlay'), goalEl = $('goal'), langEl = $('lang'), startBtn = $('start');
+let T = STRINGS[langEl.value]; // the page text for the current language
 const grab = document.createElement('canvas'), small = document.createElement('canvas');
 small.width = small.height = 16;
 
@@ -41,16 +43,26 @@ function draw() {
   c.fillStyle = '#fff'; c.fillText(answer.label, lx + 8, ly + 20);
 }
 
-const usd = (v) => (v == null ? 'unknown' : '$' + v.toFixed(4));
+const usd = (v) => (v == null ? T.unknown : '$' + v.toFixed(4));
 function render(note = '') {
-  const state = !running ? 'Stopped' : inFlight ? 'Asking…' : answeredGoal === goalEl.value.trim() ? 'Same view: nothing sent' : 'Watching';
+  const state = !running ? T.stopped : inFlight ? T.asking : answeredGoal === goalEl.value.trim() ? T.same : T.watching;
   $('status').textContent = [
     state,
-    last && `${last.route} · ${last.model || 'no model'} · ${usd(last.costUsd)} · ${last.ms} ms`,
-    last && `server total ${usd(last.knownSpentUsd)} of $${last.budgetUsd}` + (last.unknownCalls ? ` + ${last.unknownCalls} unknown` : ''),
-    `${calls} of ${MAX_CALLS} requests`,
+    last && `${last.route} · ${last.model || T.noModel} · ${usd(last.costUsd)} · ${last.ms} ms`,
+    last && `${T.total} ${usd(last.knownSpentUsd)} / $${last.budgetUsd}` + (last.unknownCalls ? ` + ${last.unknownCalls} ${T.unknown}` : ''),
+    T.requests(calls, MAX_CALLS),
     note,
   ].filter(Boolean).join('  |  ');
+}
+
+// Switch every piece of page text to the chosen language.
+function applyLang() {
+  T = STRINGS[langEl.value];
+  document.documentElement.lang = { hi: 'hi', hinglish: 'hi-Latn', en: 'en' }[langEl.value];
+  $('hint').textContent = T.hint; $('back').textContent = T.back; $('voiceLabel').textContent = T.voice; $('note').textContent = T.note;
+  goalEl.placeholder = T.placeholder; goalEl.setAttribute('aria-label', T.placeholder);
+  startBtn.textContent = running ? T.stop : T.start;
+  render();
 }
 
 function speak(text) {
@@ -67,7 +79,7 @@ async function tick() {
   const action = decide({ thumb: now, answeredThumb, goal, answeredGoal, inFlight, sinceCallMs: Date.now() - lastCallAt, calls });
   if (action === 'keep') return render();
   if (answer) { answer = null; draw(); } // the ring is stale: hide it before anything else
-  if (action === 'stop') return stop(`Stopped after ${MAX_CALLS} requests.`);
+  if (action === 'stop') return stop(T.capped(MAX_CALLS));
   if (action !== 'ask') return render();
 
   inFlight = true; lastCallAt = Date.now(); calls++;
@@ -85,11 +97,11 @@ async function tick() {
     if (data.reason === 'Budget reached') return stop(data.say);
     // Draw only if the camera is still on the frame that was answered.
     answer = data.status === 'guide' && diff(thumb(), now) <= MOVED ? data : null;
-    $('say').textContent = data.say || (data.error ? 'Guidance unavailable. Move the camera or change the question to try again.' : '');
+    $('say').textContent = data.say || (data.error ? T.unavailable : '');
     const key = data.status + '|' + data.label; // speak when the answer changes, not on every refresh
     if (data.say && key !== spokenFor) { spokenFor = key; speak(data.say); }
   } catch {
-    $('say').textContent = 'Guidance unavailable. Move the camera or change the question to try again.';
+    $('say').textContent = T.unavailable;
   } finally {
     // Remember what was asked even after a failure, so a broken call is not repeated on every frame.
     answeredThumb = now; answeredGoal = goal; inFlight = false;
@@ -117,10 +129,10 @@ async function start() {
       : await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } } });
     await video.play();
   } catch {
-    return render('Camera unavailable. It needs camera permission, and localhost or HTTPS.');
+    return render(T.noCamera);
   }
   running = true; calls = 0; answer = answeredThumb = answeredGoal = null; spokenFor = '';
-  startBtn.textContent = 'Stop';
+  startBtn.textContent = T.stop;
   timer = setInterval(tick, 400);
   render();
 }
@@ -132,10 +144,16 @@ function stop(note = '') {
   video.srcObject = null;
   answer = null; draw();
   window.speechSynthesis?.cancel();
-  startBtn.textContent = 'Start camera';
+  startBtn.textContent = T.start;
   render(note);
 }
 
 startBtn.onclick = () => (running ? stop() : start());
+langEl.onchange = () => { answeredGoal = null; applyLang(); }; // ask again so the answer comes back in the new language
+goalEl.oninput = () => { // the page follows the language the question is written in
+  const found = detectLang(goalEl.value);
+  if (found && found !== langEl.value) { langEl.value = found; applyLang(); }
+};
+applyLang();
 window.addEventListener('pagehide', () => running && stop());
 window.addEventListener('resize', draw);
