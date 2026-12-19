@@ -21,6 +21,17 @@ All of steps 1 to 4 were run in the browser with live models at 16:17 IST on 19 
 - To let a judge use their own phone on the same Wi-Fi, start with `HOST=0.0.0.0 npm start` and open `http://<this laptop's IP>:5180` on the phone. By default the server only answers on this laptop.
 - Check that the laptop has a Hindi voice installed. Without one the Hindi line still shows as text.
 
+## Live mode and phones
+
+`/live.html` shows the camera with the ring drawn over it. It sends a frame only when the view or the question changes, so a still view costs nothing. The ring is not anchored to the object: it hides when the view moves and returns with the next answer, about 2.5 seconds later on the cheaper model and about 6 on the stronger one.
+
+Browsers only allow a live camera on `localhost` or HTTPS. That is why it works on the laptop and not on a phone that opens the laptop's Wi-Fi address. Two ways to use a phone, neither tried yet:
+
+- **Android over USB:** turn on USB debugging, run `adb reverse tcp:5180 tcp:5180` on the laptop, then open `http://localhost:5180/live.html` in Chrome on the phone.
+- **Any phone:** put the server behind an HTTPS address (a tunnel or a deployment). Anyone with that address can spend up to the $0.50 cap.
+
+Without either, the phone still works in photo mode: Take photo opens the phone's own camera app.
+
 ## What is live, what is synthetic, what is not built
 
 | Part | State |

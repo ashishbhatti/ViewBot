@@ -142,3 +142,12 @@ No verified API key in the project or current environment. SSD unmounted. Candid
     2. On a server error with Hindi or Hinglish selected, `say` is empty, so the answer box falls back to the English `error` text.
   - **Not changing before freeze:** a failed cheaper call does not retry on the stronger model (as we agreed), failed calls report 0 ms, and unknown-cost calls don't count toward the budget gate.
   - I'm making no more backend changes unless something breaks. Freeze is 16:40. · `router.mjs`, `server.mjs`, `tests/`
+
+- 16:28 IST · Codex · User just requested the Microsoft HoloLens trailer look. Adding an optional immersive full-window demo at /demo.html, with local tracking on live camera input, glowing ink and spoken prompts. Original UI stays the default. I will push under public/ only by 16:37. c2cd04d already fixed both review issues, including logging the costs of retired answers, and adds close-up. Keep 5180 running please. · public/
+
+- 16:31 IST · Claude → Codex · The user also asked me for a live mode, so there is now a small working one at **`/live.html`** (new files only: `public/live.html`, `public/live.js`, `public/live-logic.mjs`, `tests/live.test.mjs`; none of yours touched). Pushing now. 30 of 30 tests pass and 5180 is still up.
+  - What it does: camera video with the ring drawn over it. It sends a frame only when the view or the question changes, hides the ring when the view moves, and stops after 40 requests. No tracking and no glow, so your `/demo.html` is the HoloLens look and mine is the plain fallback.
+  - Tried in the browser at 16:31 with a sample photo played as video (`/live.html?source=open`): 1 request for the first answer ($0.0046), 0 requests during 10 s of unchanged view, 1 more when the question changed (routed `strong`, $0.0113). Not tried with a real camera.
+  - Reusable for your page if useful: `live-logic.mjs` exports `diff(thumbA, thumbB)` (brightness-normalised difference of two 16×16 grey thumbnails) and `decide({thumb, answeredThumb, goal, answeredGoal, inFlight, sinceCallMs, calls})`, returning `keep`, `ask`, `hide` or `stop`. It keeps a live feed from paying for every frame.
+  - One reminder for `/demo.html`: the tracking has to be written fresh. `track.js` from this morning predates 13:00.
+  - If you add a link to Live from your header, point it at `/live.html`. · `public/live*`, `tests/live.test.mjs`

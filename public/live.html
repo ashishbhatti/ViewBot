@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dikhao — Live</title>
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #f5f7fb; color: #111827; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  a { color: #1d4ed8; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .bar input[type=text] { flex: 1 1 220px; }
+  input[type=text], select, button { font: inherit; padding: 10px 12px; border: 1px solid #c7cdd9; border-radius: 10px; background: #fff; }
+  button { background: #1d4ed8; color: #fff; border-color: #1d4ed8; font-weight: 600; cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
+  .stage { position: relative; background: #111827; border-radius: 14px; overflow: hidden; min-height: 180px; }
+  video { display: block; width: 100%; height: auto; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #say { font-size: 22px; min-height: 32px; margin: 12px 0 4px; }
+  #status, .note { color: #4b5563; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dikhao Live</h1>
+  <p class="note">Point the camera, ask once. The ring updates when the view moves. <a href="/">Back to photo mode</a></p>
+  <div class="bar">
+    <label class="note" for="lang" hidden>Language</label>
+    <select id="lang" aria-label="Language">
+      <option value="hi">हिन्दी</option>
+      <option value="hinglish">Hinglish</option>
+      <option value="en">English</option>
+    </select>
+    <input id="goal" type="text" aria-label="What should I find?" placeholder="कहाँ देखना है?" value="इंटरनेट की तार कहाँ लगेगी?">
+    <label class="note"><input id="voice" type="checkbox" checked> Voice</label>
+    <button id="start" type="button">Start camera</button>
+  </div>
+  <div class="stage">
+    <video id="video" muted playsinline></video>
+    <canvas id="overlay" aria-hidden="true"></canvas>
+  </div>
+  <p id="say" role="status" aria-live="polite"></p>
+  <p id="status">Stopped</p>
+  <p class="note">While Live is running, a frame is sent to Gemini each time the view or the question changes, and nothing is sent while the view is still. Each answer takes a few seconds. The live camera needs localhost or HTTPS.</p>
+</main>
+<script type="module" src="/live.js"></script>
+</body>
+</html>
