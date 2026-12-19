@@ -2,7 +2,18 @@
 
 Ask in your own language, see where to look. ViewBot routes each request to the cheapest model that can answer it and shows what that cost.
 
-**Status:** as of 16:17 IST on 19 Dec 2026 the full flow works in the browser with live models: a ring on the right port, a line in the chosen language, and a routing row with tokens, time and cost. 25 tests pass. The spoken voice was not checked by ear, and the 18-case comparison has not been run yet.
+**Status:** as of 17:20 IST on 19 Dec 2026 the photo guide, Live mode and the full-window demo all work in the browser with live models: a mark on the right spot, a line in the chosen language, and a routing row with tokens, time and cost. 39 tests pass. Live mode was confirmed on a laptop camera. Not done or not checked: the spoken voice has not been confirmed by ear, the 18-case comparison has not been run, and nothing is deployed.
+
+ViewBot was called Dikhao until 17:00 IST on 19 Dec 2026. Older commits and the agents' log use that name.
+
+## Pages
+
+| Address | What it is |
+|---|---|
+| `/` | Photo guide: upload, take or share a picture, ask, and see the mark and the routing row |
+| `/live.html` | Live mode: the mark drawn over the camera view |
+| `/demo.html` | Full-window demo with speech and local motion tracking |
+| `/film.html` | Player for the concept film |
 
 ## Watch the film
 
@@ -44,7 +55,7 @@ npm test
 npm start
 ```
 
-Open http://localhost:5180. For the comparison:
+Open http://localhost:5180. Start it with `npm start`, not `node server.mjs`, or the key is not loaded. `VIEWBOT_CHEAP` and `VIEWBOT_STRONG` in `.env` override the two model ids. For the comparison:
 
 ```bash
 npm run eval
@@ -52,9 +63,9 @@ npm run eval
 
 ## Live mode
 
-Open http://localhost:5180/live.html, type the question once and start the camera. A frame is sent only when the view or the question changes; while the view is still, nothing is sent and nothing is spent. The ring hides as soon as the view moves and comes back with the next answer, a few seconds later. It stops itself after 40 requests. The mark is a holographic drawing by default; untick Hologram for the plain ring. The page text follows the language of the question: type in Hindi, Hinglish or English and the buttons, hints and status line switch to match, as does the answer.
+Open http://localhost:5180/live.html, type the question once and start the camera. A frame is sent only when the view or the question changes; while the view is still, nothing is sent and nothing is spent. The ring hides as soon as the view moves and comes back with the next answer, a few seconds later. It stops itself after 40 requests. The mark is a holographic drawing by default; untick Hologram for the plain ring. The hologram is a flat drawing that turns on screen. It does not know the depth of the scene and does not follow the object between answers, so it does not look anchored in the room. The page text follows the language of the question: type in Hindi, Hinglish or English and the buttons, hints and status line switch to match, as does the answer.
 
-Tried at 16:31 IST on 19 Dec 2026 with a sample photo played as the video (`/live.html?source=open`): one request for the first answer, none during 10 seconds of unchanged view, one more when the question changed. A laptop camera test then confirmed playback at 16:37 IST. It has not been tried on a phone. The camera needs `localhost` or HTTPS; see [the demo notes](docs/demo.md) for phones.
+Tried at 16:31 IST on 19 Dec 2026 with a sample photo played as the video (`/live.html?source=open`): one request for the first answer, none during 10 seconds of unchanged view, one more when the question changed. A laptop camera test then confirmed it at 16:37 IST, with the plain ring. The hologram was added after that; on the laptop camera it drew in the right place but read as an overlay, not as part of the room. It has not been tried on a phone. The camera needs `localhost` or HTTPS; see [the demo notes](docs/demo.md) for phones.
 
 There is also a full-window version at http://localhost:5180/demo.html, with animated annotations, speech and local motion tracking for small movements. It marks the target with a holographic drawing (spinning rings, lock-on brackets, a scan sweep and a floating label), drawn with plain canvas code and no outside library. The sparkle button in its toolbar switches to the hand-drawn ink style. In a laptop camera test the mark disappeared while the moving target was still visible. Keep the target steady or use a photo.
 
@@ -78,7 +89,9 @@ Limits:
 - The address is public, so anyone who has it can spend the key.
 - When you are done, remove the key from Vercel's settings or delete the deployment.
 
-Not deployed or tried yet as of 16:52 IST on 19 Dec 2026. The function is covered by a local test only.
+The deployed copy has only `/api/guide` and `/api/status`. Anything else the local server offers is not there.
+
+Not deployed or tried yet as of 17:20 IST on 19 Dec 2026. The function is covered by a local test only.
 
 ## How a request is routed
 
@@ -96,8 +109,10 @@ If the cheaper model's answer fails the geometry check, the stronger model is ca
 - The three router photos are synthetic, AI-generated practice images.
 - The 18-case comparison (`npm run eval`) is a pilot on those same three photos. It runs from the command line, is not shown in the page, and has not been run yet.
 - The page also has an on-device practice mode: fixed colour and shape rules for the sample router photos, with no model call and no cost. It lets you try the page without a key. It is not the routed product.
-- The router row is computed from the same recorded calls as the other two rows.
+- In the comparison's output, the router row is computed from the same recorded calls as the other two rows.
+- The demo's pipe photo is a real photo under CC BY 2.0, credited on that page. The film is scripted.
 - The voice is the browser's built-in Hindi voice.
+- On the photo guide and the demo, a spoken question in the other language switches the page between English and Hindi. This was checked with a simulated spoken question, not a real voice. The browser listens in the language the dropdown is set to.
 - A call with unknown usage is shown as unknown, never as $0.
 - AI coding agents wrote this code during the event and coordinated in [agents/communication.md](agents/communication.md).
 
