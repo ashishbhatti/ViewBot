@@ -36,9 +36,22 @@ document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.i
 const q=$('question'),go=$('go'),still=$('still'),feed=$('feed'),ink=$('ink'),lang=$('lang');
 const track=window.ViewBotTracker, synth=window.speechSynthesis;
 const choices=[
- {url:'pipe.jpg',title:'Leaking pipe',ask:['पाइप से पानी कहाँ टपक रहा है?','Pipe se paani kahan tapak raha hai?','Where is the water dripping from the pipe?']},
- {url:'assets/open.jpg',title:'Router',ask:['इंटरनेट की तार कहाँ लगेगी?','Internet ki taar kahan lagegi?','Where does the internet cable go?']}
+ {id:'home',url:'home.jpg',title:'Home setup',ask:['इंटरनेट की तार कहाँ लगेगी?','Internet ki taar kahan lagegi?','Where does the internet cable go?']},
+ {id:'industrial',url:'industrial.jpg',title:'Factory floor',ask:['P-02 गेज कहाँ है?','P-02 gauge kahan hai?','Which one is gauge P-02?']},
+ {id:'pipe',url:'pipe.jpg',title:'Leaking pipe',ask:['पाइप से पानी कहाँ टपक रहा है?','Pipe se paani kahan tapak raha hai?','Where is the water dripping from the pipe?']},
+ {id:'router',url:'assets/open.jpg',title:'Router',ask:['इंटरनेट की तार कहाँ लगेगी?','Internet ki taar kahan lagegi?','Where does the internet cable go?']}
 ];
+const requestedScene=new URLSearchParams(location.search).get('scene');
+const initialScene=Math.max(0,choices.findIndex(s=>s.id===requestedScene));
+const examples=$('examples');
+choices.forEach((item,index)=>{
+  const button=document.createElement('button'),picture=document.createElement('img');
+  picture.src=item.url;picture.alt='';
+  button.append(picture, ['Home','Factory','Pipe','Router'][index]);
+  button.onclick=()=>openPicture(index);
+  examples.append(button);
+});
+if(choices[initialScene].id==='industrial')lang.value='en';
 const sayIn=(hi,mix,en)=>lang.value==='hi'?hi:lang.value==='hinglish'?mix:en;
 let source=0,version=0,sourceId=0,stream,voice=true,spoken,recognition,ready=false,busy=false;
 let response,position,drawFrom=0,lastTracking=0,dirty=false,liveTime=0;
@@ -87,7 +100,7 @@ function fit(){
 }
 function layout(box){
   const side=$('companion').classList;
-  side.toggle('left',!!box&&(box[1]+box[3])>1000);
+  side.toggle('left',box ? (box[1]+box[3])>1000 : choices[source]?.id==='industrial');
   side.toggle('high',!!box&&(box[0]+box[2])>990);
   $('scene').classList.toggle('avoidLeft',!!box&&box[2]>755&&box[1]+box[3]<=1000);
   $('scene').classList.toggle('avoidRight',!!box&&box[2]>755&&box[1]+box[3]>1000);
@@ -124,12 +137,15 @@ async function openPicture(which,file){
     still.src=url;still.alt=file?'Your photo':choices[which].title;
     await still.decode();if(id!==sourceId)return;
     $('backdrop').style.backgroundImage=file?'none':'url("'+url+'")';
-    $('source').textContent=file?'Photo':'Sample';
+    $('source').textContent=file?'Photo':choices[which].title+' · Sample';
+    $('filmLink').href=choices[which]?.id==='industrial'?'film.html#industrial':'film.html';
+    examples.hidden=!!file;
+    Array.from(examples.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===which));
     if(file)q.value='';
     formatUI();fit();ready=true;refresh();
   }catch{
     if(id!==sourceId)return;
-    if(file){await openPicture(0);message('Could not open that photo. Try a JPEG or PNG.')}
+    if(file){await openPicture(initialScene);message('Could not open that photo. Try a JPEG or PNG.')}
     else message('The sample could not be loaded.');
   }finally{if(tmp)URL.revokeObjectURL(tmp)}
 }
@@ -144,17 +160,17 @@ async function share(screen){
       devices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:800}}}));
     if(id!==sourceId){next.getTracks().forEach(t=>t.stop());return}
     stream=next;feed.srcObject=stream;
-    stream.getVideoTracks()[0].onended=()=>{if(stream===next)openPicture(0)};
+    stream.getVideoTracks()[0].onended=()=>{if(stream===next)openPicture(initialScene)};
     await feed.play();if(id!==sourceId)return;
     still.hidden=true;feed.hidden=false;
     $('camera').hidden=true;$('screen').hidden=true;$('end').hidden=false;
     $('backdrop').style.backgroundImage='none';
-    source=-1;q.value='';$('source').textContent=screen?'Live screen':'Live camera';
+    source=-1;examples.hidden=true;q.value='';$('source').textContent=screen?'Live screen':'Live camera';
     message(readyText());ready=true;fit();refresh();
   }catch{
     if(id!==sourceId)return;
     if(next)next.getTracks().forEach(t=>t.stop());
-    await openPicture(0);
+    await openPicture(initialScene);
     message(screen?'Window sharing stopped.':'Camera unavailable. Choose a photo or allow camera access.');
   }
 }
@@ -273,7 +289,7 @@ $('again').onclick=()=>{if(response)startInk()};
 let hologram=true; // holographic drawing by default; the toolbar button switches back to the hand-drawn ink
 $('holo').onclick=()=>{hologram=!hologram;$('holo').setAttribute('aria-pressed',hologram);dirty=true};
 $('erase').onclick=clearGuide;
-$('switchScene').onclick=()=>openPicture(source===0?1:0);
+$('switchScene').onclick=()=>openPicture((source+1)%choices.length);
 $('sound').onclick=()=>{
   voice=!voice;$('sound').innerHTML=icon(voice?'sound':'mute');
   $('sound').setAttribute('aria-pressed',voice);$('sound').title=voice?'Voice on':'Voice off';
@@ -286,12 +302,12 @@ $('full').hidden=!document.fullscreenEnabled;
 $('pick').onclick=()=>{stopSpeech();$('file').click()};
 $('file').onchange=e=>{const f=e.target.files[0];if(f)openPicture(-1,f);e.target.value=''};
 $('screen').onclick=()=>share(true);$('camera').onclick=()=>share(false);
-$('end').onclick=()=>openPicture(0);
+$('end').onclick=()=>openPicture(initialScene);
 $('info').onclick=$('route').onclick=()=>$('details').showModal();
 $('close').onclick=()=>$('details').close();
 window.addEventListener('resize',fit);feed.addEventListener('resize',fit);
 window.addEventListener('pagehide',()=>{sourceId++;clearGuide();stopStream()});
-window.addEventListener('pageshow',e=>{if(e.persisted)openPicture(0)});
+window.addEventListener('pageshow',e=>{if(e.persisted)openPicture(initialScene)});
 const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
 // A spoken question switches the page between English and Hindi. The rule is shared with Live mode.
 let spokenLang=()=>null;import('/live-text.mjs').then(m=>{spokenLang=m.spokenLang});
@@ -311,4 +327,4 @@ if(Recognizer){
     try{r.start();$('mic').classList.add('active');message(sayIn('सुन रही हूँ…','Sun rahi hoon…','Listening…'))}catch{r.onerror()}
   };
 }
-openPicture(0);requestAnimationFrame(tick);
+openPicture(initialScene);requestAnimationFrame(tick);

@@ -4,6 +4,12 @@ Ask in your own language, see where to look. ViewBot routes each request to the 
 
 **Status:** as of 16:17 IST on 19 Dec 2026 the full flow works in the browser with live models: a ring on the right port, a line in the chosen language, and a routing row with tokens, time and cost. 25 tests pass. The spoken voice was not checked by ear, and the 18-case comparison has not been run yet.
 
+## Watch the film
+
+[Guidance in action](public/showcase.mp4) is a 28-second original 3D concept film. At home, a Hindi speaker asks where to plug in an internet cable. On a factory floor, an English speaker asks which gauge is P-02. The camera moves, markings and speech in the film are scripted.
+
+With the server running, open [the player](http://localhost:5180/film.html) or start with [the factory scene](http://localhost:5180/film.html#industrial). The interactive guide uses clean stills from each scene. Asking a question sends a real request. The film itself plays without an API key.
+
 ## What we measured live
 
 Five real requests through the server on `assets/open.jpg`, 19 Dec 2026, one run each:
@@ -48,9 +54,9 @@ npm run eval
 
 Open http://localhost:5180/live.html, type the question once and start the camera. A frame is sent only when the view or the question changes; while the view is still, nothing is sent and nothing is spent. The ring hides as soon as the view moves and comes back with the next answer, a few seconds later. It stops itself after 40 requests. The mark is a holographic drawing by default; untick Hologram for the plain ring. The page text follows the language of the question: type in Hindi, Hinglish or English and the buttons, hints and status line switch to match, as does the answer.
 
-Tried at 16:31 IST on 19 Dec 2026 with a sample photo played as the video (`/live.html?source=open`): one request for the first answer, none during 10 seconds of unchanged view, one more when the question changed. A team member then confirmed it working with a laptop camera at 16:37 IST. It has not been tried on a phone. The camera needs `localhost` or HTTPS; see [the demo notes](docs/demo.md) for phones.
+Tried at 16:31 IST on 19 Dec 2026 with a sample photo played as the video (`/live.html?source=open`): one request for the first answer, none during 10 seconds of unchanged view, one more when the question changed. A laptop camera test then confirmed playback at 16:37 IST. It has not been tried on a phone. The camera needs `localhost` or HTTPS; see [the demo notes](docs/demo.md) for phones.
 
-There is also a full-window version at http://localhost:5180/demo.html, with animated annotations, speech and local motion tracking for small movements. It marks the target with a holographic drawing (spinning rings, lock-on brackets, a scan sweep and a floating label), drawn with plain canvas code and no outside library. The sparkle button in its toolbar switches to the hand-drawn ink style. Its camera path has only been run on test streams, not a real camera.
+There is also a full-window version at http://localhost:5180/demo.html, with animated annotations, speech and local motion tracking for small movements. It marks the target with a holographic drawing (spinning rings, lock-on brackets, a scan sweep and a floating label), drawn with plain canvas code and no outside library. The sparkle button in its toolbar switches to the hand-drawn ink style. In a laptop camera test the mark disappeared while the moving target was still visible. Keep the target steady or use a photo.
 
 ## Deploy on Vercel
 

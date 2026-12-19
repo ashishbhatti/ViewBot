@@ -1,7 +1,9 @@
 // ViewBot server: the static page plus POST /api/guide. No dependencies.
 import http from 'node:http';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { readFile, stat } from 'node:fs/promises';
+import { pipeline } from 'node:stream/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { route, validate, cost, addCost, BUDGET_USD } from './router.mjs';
@@ -86,6 +88,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8',
 };
 
 // Absolute path inside public/ or assets/, or null when the URL path escapes them.
@@ -97,6 +100,32 @@ export function resolveStatic(urlPath) {
   const base = join(ROOT, inAssets ? 'assets' : 'public');
   const file = resolve(base, '.' + (inAssets ? p.slice('/assets'.length) : p === '/' ? '/index.html' : p));
   return file.startsWith(base + sep) ? file : null;
+}
+
+// Safari probes the first two bytes, then requests the playback window.
+export async function serveVideo(req, res, file) {
+  const info = await stat(file);
+  if (!info.isFile()) throw new Error('Not a file');
+  const { size } = info;
+  const headers = { 'Content-Type': MIME['.mp4'], 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' };
+  let start = 0, end = size - 1;
+  const range = req.method === 'GET' ? req.headers.range : undefined;
+  if (range !== undefined) {
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(range);
+    if (match) {
+      start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+      if (match[1] && match[2]) end = Math.min(end, Number(match[2]));
+    }
+    if (!match || start > end) {
+      res.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}`, 'Content-Length': 0 });
+      return res.end();
+    }
+    headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+  }
+  res.writeHead(range ? 206 : 200, { ...headers, 'Content-Length': end - start + 1 });
+  if (req.method === 'HEAD' || !size) return res.end();
+  // A cancelled seek closes the previous stream and frees its file descriptor.
+  await pipeline(createReadStream(file, { start, end }), res);
 }
 
 async function onRequest(req, res) {
@@ -116,8 +145,13 @@ async function onRequest(req, res) {
   if (req.url.split('?')[0] === '/api/status') return json(200, statusOf(defaultState, process.env.GEMINI_API_KEY));
   const file = resolveStatic(req.url);
   if (!file) return json(403, { error: 'Forbidden' });
-  try { send(200, MIME[extname(file).toLowerCase()] || 'application/octet-stream', await readFile(file)); }
-  catch { json(404, { error: 'Not found' }); }
+  try {
+    const ext = extname(file).toLowerCase();
+    if (ext === '.mp4') return await serveVideo(req, res, file);
+    send(200, MIME[ext] || 'application/octet-stream', await readFile(file));
+  } catch {
+    if (!res.headersSent && !res.destroyed) json(404, { error: 'Not found' });
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

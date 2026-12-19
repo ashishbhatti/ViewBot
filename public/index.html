@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f7f8fa">
+  <meta name="theme-color" content="#0b121e">
   <meta name="referrer" content="no-referrer">
   <title>ViewBot — Visual guide</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232752ed'/%3E%3Cpath d='m7 7 19 8-8 3-3 8z' fill='white'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b121e'/%3E%3Cpath d='m7 7 19 8-8 3-3 8z' fill='%2378edff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script src="vision.js" defer></script>
   <script src="capture.js" defer></script>
@@ -15,21 +15,23 @@
 <body>
   <header id="guide"><div class="wrap topbar">
     <a href="#guide" class="brand" aria-label="ViewBot home">
-      <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#2853ec"/><path d="M9.8 17V12a2 2 0 0 1 2-2H17M22 10h6a2 2 0 0 1 2 2v5M10 22v6a2 2 0 0 0 2 2h5" stroke="#fff" stroke-width="2.65" fill="none" stroke-linecap="round"/><path d="M16 15.7 32 22l-6.8 3.1L22 32z" fill="white" stroke="white" stroke-linejoin="round" stroke-width="1.75"/></svg>ViewBot
+      <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 15V7q0-3 3-3h8m10 0h8q3 0 3 3v8M4 25v8q0 3 3 3h8" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M14 14 37 23l-10 4-4 10Z" fill="currentColor"/></svg>ViewBot
     </a>
     <nav aria-label="Workspace">
       <a href="#guide" id="guideTab" aria-current="page"><i data-icon="focus"></i>Guide</a>
       <a href="/live.html" id="liveTab" hidden><i data-icon="camera"></i>Live</a>
+      <a href="/demo.html" id="demoLink" hidden><i data-icon="immersive"></i>Immersive</a>
       <a href="#activity" id="activityTab"><i data-icon="route"></i>Activity</a>
     </nav>
     <div class="barEnd"><button id="mode" class="mode" title="Choose how to guide" aria-label="Guide mode"><span class="lamp"></span><span id="modeText">Gemini</span><i data-icon="down"></i></button>
       <button type="button" id="sound" aria-label="Voice playback" aria-pressed="true" class="compact"><i data-icon="volume"></i><span>Voice on</span></button>
-      <span class="vline"></span><button type="button" class="compact" id="help" aria-label="How it works" title="How it works"><i data-icon="help"></i></button>
+      <button type="button" class="compact" id="help" aria-label="How it works" title="How it works"><i data-icon="help"></i></button>
     </div>
+    <a href="/film.html" id="filmLink" hidden title="Consumer and industrial guidance in action"><i data-icon="play"></i>Watch film</a>
   </div></header>
   <main class="wrap" id="guideView">
     <div class="headline">
-      <div><div class="guideTitle"><h1>Visual guide</h1><a id="demoLink" href="/demo.html" hidden><i data-icon="play"></i>Immersive demo</a></div><p>Ask in your language. See where to look.</p></div>
+      <div><h1>Visual guide</h1><p>Ask in your language. See where to look.</p></div>
       <div class="inputActions">
         <input id="upload" type="file" hidden accept="image/*">
         <input id="camera" type="file" hidden accept="image/*" capture="environment">

@@ -17,13 +17,14 @@
 <main id="scene">
   <div id="backdrop"></div>
   <div id="view">
-    <img id="still" src="pipe.jpg" alt="A leaking pipe below a sink">
+    <img id="still" src="home.jpg" alt="Router with an orange internet cable">
     <video id="feed" hidden muted playsinline disablepictureinpicture></video>
     <canvas id="ink" aria-hidden="true"></canvas>
   </div>
   <header>
     <a class="home" href="/" title="Back to the guide"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 15V7q0-3 3-3h8m10 0h8q3 0 3 3v8M4 25v8q0 3 3 3h8" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M14 14 37 23l-10 4-4 10Z" fill="currentColor"/></svg>ViewBot</a>
     <span id="source">Sample</span>
+    <a id="filmLink" href="film.html" aria-label="Watch film" title="Watch film"><i data-icon="play"></i><span>Watch film</span></a>
     <nav>
       <button id="camera" aria-label="Start camera" title="Camera"><i data-icon="camera"></i><span>Camera</span></button>
       <button id="screen" hidden aria-label="Share a window" title="Share a window"><i data-icon="screen"></i></button>
@@ -35,6 +36,7 @@
       <input type="file" accept="image/*" hidden id="file">
     </nav>
   </header>
+  <div id="examples" hidden role="group" aria-label="Example scenes"></div>
   <aside id="companion">
     <div class="glass">
       <div class="name"><span class="beacon"></span>ViewBot <small id="state">AI guide</small></div>
@@ -60,11 +62,11 @@
   <dialog id="details">
     <button id="close" aria-label="Close"><i data-icon="x"></i></button>
     <h2>Immersive guide</h2>
-    <p><a href="showcase.mp4" download="ViewBot-Showcase.mp4">Download the 24-second demo</a> · 5 MB</p>
+    <p><a href="film.html">Watch the 28-second concept film</a> · <a href="showcase.mp4" download="ViewBot.mp4">Download MP4</a></p>
     <p>Choose a camera, window or photo. Each question sends one frame and your words to Gemini. Check for private information first. Voice input asks as soon as you finish speaking. Your browser may use an online speech service.</p>
-    <p>The mark follows small movements locally. A fast pan, tilt or loss of detail can break tracking. Ask again if the mark drifts. Stop ends sharing.</p>
+    <p>Tracking is experimental. Keep the object still. If the mark disappears, hold steady and ask again. Stop ends sharing.</p>
     <div id="history"></div>
-    <p>Sample image © Tony Webster, <a href="https://commons.wikimedia.org/wiki/File:Leaking_PVC_Pipe_Under_Sink_-_P_Trap_(52842956605).jpg" target="_blank" rel="noreferrer">Leaking PVC Pipe Under Sink</a>, resized with interactive annotations under <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Router sample generated with AI.</p>
+    <p>Sample image © Tony Webster, <a href="https://commons.wikimedia.org/wiki/File:Leaking_PVC_Pipe_Under_Sink_-_P_Trap_(52842956605).jpg" target="_blank" rel="noreferrer">Leaking PVC Pipe Under Sink</a>, resized with interactive annotations under <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. Home and industrial samples are original 3D renders. The additional router photo was generated with AI.</p>
     <p><a href="/">Open the guide and cost dashboard</a> · <a href="/live.html">Live mode</a></p>
   </dialog>
 </main>

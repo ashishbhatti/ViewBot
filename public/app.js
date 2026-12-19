@@ -1,6 +1,7 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const paths={
+ immersive:'M2 10q0-4 4-4h12q4 0 4 4v5q0 3-3 3h-2q-2 0-3-2l-.5-1a1.7 1.7 0 0 0-3 0l-.5 1q-1 2-3 2H5q-3 0-3-3z M6 10h3',
  volume:'M4 9h4l5-4v14l-5-4H4z M16 9q3 3 0 6 M19 6q6 6 0 12',
  mute:'M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5',
  focus:'M3 8V5q0-2 2-2h3M16 3h3q2 0 2 2v3M21 16v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3M8 12a4 4 0 1 1 8 0 4 4 0 1 1-8 0',
@@ -194,12 +195,17 @@ function draw(){
   const c=overlay.getContext('2d');c.scale(ratio,ratio);
   const [y1,x1,y2,x2]=hint.box;
   const x=view.w*(x1+x2)/2000-view.left,y=view.h*(y1+y2)/2000-view.top;
-  const color='#185afc', thick=Math.max(3,Math.min(5,w/155));
+  const color='#78edff', thick=Math.max(3,Math.min(5,w/155));
   const radius=n=>Math.max(10,n+(n<18?thick+1:1));
   const rx=radius(view.w*(x2-x1)/2000),ry=radius(view.h*(y2-y1)/2000);
-  function line(){for(const [stroke,width] of [['#12295782',thick+4],['white',thick+2.2],[color,thick]]){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}}
+  function line(){
+    c.shadowColor='#00bfff';c.shadowBlur=thick*2;
+    for(const [stroke,width] of [['#071e37cc',thick+3],[color,thick],['#ebfeff',thick*.3]]){
+      c.lineWidth=width;c.strokeStyle=stroke;c.stroke();c.shadowBlur=0;
+    }
+  }
   c.lineJoin=c.lineCap='round';c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*Math.PI);
-  c.fillStyle='#1a55ff1a';c.fill();line();
+  c.fillStyle='#52dfff12';c.fill();line();
   const font=Math.max(12,Math.min(17,w*.023)),height=font+17;
   c.font='600 '+font+'px system-ui,sans-serif';
   let label=(hint.label||'Here').slice(0,42);
@@ -217,8 +223,8 @@ function draw(){
     c.beginPath();c.moveTo(...A);c.quadraticCurveTo(...control,...B);
     for(const a of [-.54,.54]){c.moveTo(...B);c.lineTo(B[0]-3.1*thick*Math.cos(d+a),B[1]-3.1*thick*Math.sin(d+a))}line();
   }
-  c.fillStyle=color;c.beginPath();c.roundRect(ax-width/2,ay-height/2,width,height,10);c.fill();
-  c.strokeStyle='#ffffff';c.lineWidth=1.5;c.stroke();c.fillStyle='white';c.textAlign='center';c.textBaseline='middle';c.fillText(label,ax,ay);
+  c.fillStyle='#061625ed';c.beginPath();c.roundRect(ax-width/2,ay-height/2,width,height,10);c.fill();
+  c.strokeStyle=color;c.lineWidth=1.5;c.stroke();c.fillStyle='white';c.textAlign='center';c.textBaseline='middle';c.fillText(label,ax,ay);
 }
 function showReply(data,shouldSpeak){
   el('reply').hidden=false;el('examples').hidden=true;
@@ -387,7 +393,8 @@ el('live').onclick=()=>setMode(false);
 el('practice').onclick=()=>setMode(true);
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 // A spoken question switches the page between English and Hindi. The rule is shared with Live mode.
-let spokenLang=()=>null;import('/live-text.mjs').then(m=>{spokenLang=m.spokenLang});
+let spokenLang=()=>null;
+if(location.protocol!=='file:')import('/live-text.mjs').then(m=>{spokenLang=m.spokenLang});
 if(Recognition){
  el('mic').hidden=false;
  el('mic').onclick=()=>{
@@ -400,7 +407,15 @@ if(Recognition){
    try{rec.start();listening=true;el('mic').classList.add('listening');toast(words().hear)}catch{rec.onend();toast('Type your question instead.')}
  };
 }
-el('guideTab').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
-if(location.protocol!=='file:')el('demoLink').hidden=el('liveTab').hidden=false;
+function markCurrentTab(){
+  const current=location.hash==='#activity'?'activityTab':'guideTab';
+  for(const id of ['guideTab','activityTab']){
+    if(current===id)el(id).setAttribute('aria-current','location');
+    else el(id).removeAttribute('aria-current');
+  }
+}
+window.addEventListener('hashchange',markCurrentTab);
+markCurrentTab();
+if(location.protocol!=='file:')el('filmLink').hidden=el('demoLink').hidden=el('liveTab').hidden=false;
 new ResizeObserver(fit).observe(el('stage'));
 setMode(practice);source('open');checkServer();
