@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fa">
+  <meta name="referrer" content="no-referrer">
+  <title>Dikhao — Visual guide</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232752ed'/%3E%3Cpath d='m7 7 19 8-8 3-3 8z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="vision.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap topbar">
+    <a href="#guide" class="brand" aria-label="Dikhao home">
+      <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#2853ec"/><path d="M9.8 17V12a2 2 0 0 1 2-2H17M22 10h6a2 2 0 0 1 2 2v5M10 22v6a2 2 0 0 0 2 2h5" stroke="#fff" stroke-width="2.65" fill="none" stroke-linecap="round"/><path d="M16 15.7 32 22l-6.8 3.1L22 32z" fill="white" stroke="white" stroke-linejoin="round" stroke-width="1.75"/></svg>Dikhao
+    </a>
+    <nav aria-label="Workspace">
+      <a href="#guide" id="guideTab" aria-current="page"><i data-icon="focus"></i>Guide</a>
+      <a href="#activity" id="activityTab"><i data-icon="route"></i>Activity</a>
+    </nav>
+    <div class="barEnd"><button id="mode" class="mode" title="Choose how to guide" aria-label="Guide mode"><span class="lamp"></span><span id="modeText">Gemini</span><i data-icon="down"></i></button>
+      <button type="button" id="sound" aria-label="Voice playback" aria-pressed="true" class="compact"><i data-icon="volume"></i><span>Voice on</span></button>
+      <span class="vline"></span><button type="button" class="compact" id="help" aria-label="How it works" title="How it works"><i data-icon="help"></i></button>
+    </div>
+  </div></header>
+  <main class="wrap" id="guideView">
+    <div class="headline">
+      <div><h1>Visual guide</h1><p>Ask in your language. See where to look.</p></div>
+      <div class="inputActions">
+        <input id="upload" type="file" hidden accept="image/*">
+        <input id="camera" type="file" hidden accept="image/*" capture="environment">
+        <button class="outline" id="takePhoto"><i data-icon="camera"></i><span>Take photo</span></button>
+        <button class="outline" id="pick"><i data-icon="upload"></i><span>Upload photo</span></button>
+      </div>
+    </div>
+    <section class="work" aria-label="Photo and instructions">
+      <div class="photoCol">
+        <div class="stage" id="stage">
+          <div id="frame">
+            <img id="photo" alt="Back of a router with an unplugged orange cable" src="assets/open.jpg" fetchpriority="high" draggable="false">
+            <canvas id="overlay" aria-hidden="true"></canvas>
+          </div>
+          <span class="phototag" id="photoTag"><i data-icon="image"></i><span>Sample photo</span></span>
+          <button id="expand" aria-label="Expand photo" class="glass" title="Expand photo"><i data-icon="expand"></i></button>
+          <div id="statusFlag" hidden></div>
+          <button id="marks" class="glass" hidden><i data-icon="eye"></i> Hide mark</button>
+        </div>
+        <div class="samples" aria-label="Practice scenes">
+          <button data-scene="open" aria-pressed="true"><img src="assets/open.jpg" alt=""><span>Unplugged</span></button>
+          <button data-scene="wan" aria-pressed="false"><img src="assets/wan.jpg" alt=""><span>WAN connected</span></button>
+          <button data-scene="lan" aria-pressed="false"><img src="assets/lan.jpg" alt=""><span>LAN connected</span></button>
+        </div>
+      </div>
+      <div class="card ask">
+        <div class="panelTop"><h2><i data-icon="spark"></i>Ask Dikhao</h2><label class="selectWrap"><i data-icon="language"></i><select id="lang" aria-label="Response language"><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option><option value="en">English</option></select><i data-icon="down"></i></label></div>
+        <form id="query">
+          <div class="entry">
+            <textarea id="goal" rows="2" spellcheck="false" aria-label="Question about the photo" maxlength="320" lang="hi">इंटरनेट की तार कहाँ लगेगी?</textarea>
+            <button type="button" id="mic" title="Speak your question" aria-label="Speak your question" hidden><i data-icon="mic"></i></button>
+          </div>
+          <button class="primary" type="submit" id="send" disabled><i data-icon="pointer"></i><span id="sendLabel">दिखाओ</span><i data-icon="right"></i></button>
+        </form>
+        <div id="reply" hidden>
+          <div class="panelTop"><strong id="replyTitle"></strong><div class="tools"><button class="compact" id="replay" title="Repeat instruction" aria-label="Repeat instruction"><i data-icon="volume"></i></button><button id="resetReply" class="compact" aria-label="Back to example questions"><i data-icon="x"></i></button></div></div>
+          <div id="say" role="status" aria-live="polite"></div><small id="voiceHint"></small>
+        </div>
+        <div id="examples"><h3>Try asking</h3><div id="ideas"></div></div>
+        <div class="micro" id="disclosure"><i data-icon="lock"></i><span>Only the selected photo and question are sent to Gemini when you ask.</span></div>
+      </div>
+    </section>
+    <section class="card ledger" id="activity" aria-labelledby="routingTitle">
+      <div class="ledgerHead">
+        <h2 id="routingTitle"><i data-icon="route"></i>Routing activity<span id="count">0</span></h2>
+        <div class="ledgerTotal"><span id="unknown"></span><span id="subtotalLabel">Known cost</span><b id="total">$0.00</b><button class="compact" id="routingHelp" aria-label="How routing works"><i data-icon="info"></i></button></div>
+      </div>
+      <div id="empty"><div class="flowIcon"><i data-icon="route"></i></div><p>Ask a question to see the model, route and cost.</p></div>
+      <div id="session" hidden><table>
+        <thead><tr><th>Route &amp; reason</th><th>Model</th><th>Tokens in / out</th><th>Latency</th><th>Est. cost</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table></div>
+    </section>
+  </main>
+  <dialog id="modes" aria-labelledby="modeTitle">
+    <div class="panelTop"><h2 id="modeTitle">Guide mode</h2><button class="compact" id="closeMode" aria-label="Close"><i data-icon="x"></i></button></div>
+    <button class="option" id="live"><b>Gemini</b><span>Ask about any photo. Sends your question and picture to the model service.</span></button>
+    <button class="option" id="practice"><b>On-device practice</b><span>Find blue and yellow router ports using image colors and shapes. No model calls.</span></button>
+    <p id="readyState"></p>
+  </dialog>
+  <dialog id="about" aria-labelledby="helpTitle">
+    <div class="panelTop"><h2 id="helpTitle">How Dikhao works</h2><button class="compact" id="closeHelp" aria-label="Close"><i data-icon="x"></i></button></div>
+    <p>Choose a practice photo or add your own. Ask a question in Hindi, Hinglish or English. Only use photos you are comfortable sending to the service. Your browser may use an online service for voice input or playback.</p>
+    <h3>How the router decides</h3>
+    <ul><li><b>Reuse</b> repeats an answer for the same image, question and language.</li><li><b>Clarify</b> pauses when the request is unclear or a target cannot be identified.</li><li><b>Fast</b> handles named objects and printed labels.</li><li><b>Spatial</b> handles relative positions, order and a retry when a box fails validation.</li></ul>
+    <p>These are routing rules of thumb. Costs use reported token counts and model rates in USD. Unknown usage is listed separately. Review the result before acting.</p>
+    <p><b>On-device practice</b> looks for the blue and yellow socket pattern in the sample router. It works offline, without a model. It cannot confirm internet connectivity.</p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
