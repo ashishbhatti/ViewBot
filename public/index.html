@@ -19,6 +19,7 @@
     </a>
     <nav aria-label="Workspace">
       <a href="#guide" id="guideTab" aria-current="page"><i data-icon="focus"></i>Guide</a>
+      <a href="/live.html" id="liveTab" hidden><i data-icon="camera"></i>Live</a>
       <a href="#activity" id="activityTab"><i data-icon="route"></i>Activity</a>
     </nav>
     <div class="barEnd"><button id="mode" class="mode" title="Choose how to guide" aria-label="Guide mode"><span class="lamp"></span><span id="modeText">Gemini</span><i data-icon="down"></i></button>
@@ -28,7 +29,7 @@
   </div></header>
   <main class="wrap" id="guideView">
     <div class="headline">
-      <div><h1>Visual guide</h1><p>Ask in your language. See where to look.</p></div>
+      <div><div class="guideTitle"><h1>Visual guide</h1><a id="demoLink" href="/demo.html" hidden>Immersive demo<i data-icon="use"></i></a></div><p>Ask in your language. See where to look.</p></div>
       <div class="inputActions">
         <input id="upload" type="file" hidden accept="image/*">
         <input id="camera" type="file" hidden accept="image/*" capture="environment">

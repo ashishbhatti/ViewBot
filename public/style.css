@@ -266,3 +266,9 @@ progress::-moz-progress-bar{background:var(--blue)}
  .selectWrap i:first-child{display:none}
  select{padding-left:10px}
 }
+.guideTitle{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#demoLink{font-size:13px;color:var(--blue);font-weight:600;gap:3px}
+#demoLink:hover{text-decoration:underline}
+#demoLink svg{width:16px;height:16px}
+@media(max-width:980px){.guideTitle{gap:8px}#demoLink{font-size:12px}}
+@media(min-width:561px) and (max-width:760px){.guideTitle{flex-direction:column;align-items:start;gap:3px}.headline p{max-width:195px}}

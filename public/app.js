@@ -399,5 +399,6 @@ if(Recognition){
  };
 }
 el('guideTab').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+if(location.protocol!=='file:')el('demoLink').hidden=el('liveTab').hidden=false;
 new ResizeObserver(fit).observe(el('stage'));
 setMode(practice);source('open');checkServer();
