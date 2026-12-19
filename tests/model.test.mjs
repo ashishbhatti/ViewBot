@@ -76,3 +76,13 @@ test('the request: model in the URL, key only in the header, goal and image in t
   assert.ok(init.body.includes(input.jpegBase64));
   assert.ok(!init.body.includes(KEY));
 });
+
+test('cheaper tier asks for low thinking, stronger tier keeps the default', async () => {
+  const sent = async (tier) => {
+    const f = fake({});
+    await callModel(tier, input, { key: KEY, fetch: f.fetch });
+    return JSON.parse(f.calls[0].init.body).generationConfig.thinkingConfig;
+  };
+  assert.deepEqual(await sent('cheap'), { thinkingLevel: 'low' });
+  assert.equal(await sent('strong'), undefined);
+});

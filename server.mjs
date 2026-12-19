@@ -108,6 +108,8 @@ async function onRequest(req, res) {
     return json(200, await handleGuide(body));
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(405, { error: 'Method not allowed' });
+  // Tells the page whether live guidance is possible. Says only yes or no, never the key.
+  if (req.url.split('?')[0] === '/api/status') return json(200, { ready: !!process.env.GEMINI_API_KEY });
   const file = resolveStatic(req.url);
   if (!file) return json(403, { error: 'Forbidden' });
   try { send(200, MIME[extname(file).toLowerCase()] || 'application/octet-stream', await readFile(file)); }

@@ -35,7 +35,10 @@ export async function callModel(tier, { goal, lang, jpegBase64 }, deps = {}) {
             { inlineData: { mimeType: 'image/jpeg', data: jpegBase64 } },
           ],
         }],
-        generationConfig: { responseMimeType: 'application/json' },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          ...(MODELS[tier].thinking && { thinkingConfig: { thinkingLevel: MODELS[tier].thinking } }),
+        },
       }),
     },
   );

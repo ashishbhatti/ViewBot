@@ -1,8 +1,10 @@
 // Routing, reply checks, cost and scoring for Dikhao. Pure functions, no I/O.
 
 // USD per million tokens, Google's standard paid tier as listed on 19 Dec 2026. Output includes thinking tokens.
+// Measured 19 Dec: at default thinking the cheaper model spent ~900 thinking tokens on one pointer and cost
+// more per call than the stronger one, so it runs at low thinking.
 export const MODELS = {
-  cheap: { id: process.env.DIKHAO_CHEAP || 'gemini-helium', inUsd: 1.5, outUsd: 7.5 },
+  cheap: { id: process.env.DIKHAO_CHEAP || 'gemini-helium', inUsd: 1.5, outUsd: 7.5, thinking: 'low' },
   strong: { id: process.env.DIKHAO_STRONG || 'gemini-4-carbon', inUsd: 4, outUsd: 20 },
 };
 export const BUDGET_USD = 0.5;
