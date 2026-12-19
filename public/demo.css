@@ -111,3 +111,6 @@ dialog h2{margin:4px 0 20px;font-size:21px}
   .avoidLeft footer{left:auto;right:4%}
   .avoidRight footer{left:4%}
 }
+
+/* The hologram toggle dims when it is switched off. */
+#holo[aria-pressed="false"]{opacity:.5}

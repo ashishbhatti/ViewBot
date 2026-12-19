@@ -260,7 +260,9 @@ function tick(time){
     }
     if(position&&dirty){
       const progress=reduce?1:Math.min(1,(time-drawFrom)/1240);
-      drawViewBotInk(ink,position,response.label,progress);dirty=progress<1;
+      // The hologram keeps moving, so it is redrawn every frame unless the person asked for reduced motion.
+      if(hologram){drawViewBotHolo(ink,position,response.label,progress,reduce?0:time);dirty=!reduce||progress<1}
+      else{drawViewBotInk(ink,position,response.label,progress);dirty=progress<1}
     }
   }
   requestAnimationFrame(tick);
@@ -268,6 +270,8 @@ function tick(time){
 $('ask').onsubmit=ask;q.oninput=clearGuide;
 lang.onchange=()=>{formatUI();clearGuide()};
 $('again').onclick=()=>{if(response)startInk()};
+let hologram=true; // holographic drawing by default; the toolbar button switches back to the hand-drawn ink
+$('holo').onclick=()=>{hologram=!hologram;$('holo').setAttribute('aria-pressed',hologram);dirty=true};
 $('erase').onclick=clearGuide;
 $('switchScene').onclick=()=>openPicture(source===0?1:0);
 $('sound').onclick=()=>{

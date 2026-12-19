@@ -50,7 +50,7 @@ Open http://localhost:5180/live.html, type the question once and start the camer
 
 Tried at 16:31 IST on 19 Dec 2026 with a sample photo played as the video (`/live.html?source=open`): one request for the first answer, none during 10 seconds of unchanged view, one more when the question changed. A team member then confirmed it working with a laptop camera at 16:37 IST. It has not been tried on a phone. The camera needs `localhost` or HTTPS; see [the demo notes](docs/demo.md) for phones.
 
-There is also a full-window version at http://localhost:5180/demo.html, with animated annotations, speech and local motion tracking for small movements. Its camera path has only been run on test streams, not a real camera.
+There is also a full-window version at http://localhost:5180/demo.html, with animated annotations, speech and local motion tracking for small movements. It marks the target with a holographic drawing (spinning rings, lock-on brackets, a scan sweep and a floating label), drawn with plain canvas code and no outside library. The sparkle button in its toolbar switches to the hand-drawn ink style. Its camera path has only been run on test streams, not a real camera.
 
 ## Deploy on Vercel
 

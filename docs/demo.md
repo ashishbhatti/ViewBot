@@ -27,7 +27,7 @@ All of steps 1 to 4 were run in the browser with live models at 16:17 IST on 19 
 
 `/live.html` was confirmed with a laptop camera at 16:37 IST on 19 Dec 2026.
 
-`/demo.html` is the full-window version: animated annotations, speech, and local motion tracking that follows small movements between answers. Its camera path has only been run on test streams, so try it with the real camera before showing it. If it misbehaves, use `/live.html`. Its pipe photo is licensed CC BY 2.0 and credited on the page.
+`/demo.html` is the full-window version: animated annotations, speech, and local motion tracking that follows small movements between answers. The mark is a holographic drawing by default; the sparkle button in the toolbar switches to hand-drawn ink. The hologram is a 2D drawing that turns on screen: it does not know the depth of the scene. Its camera path has only been run on test streams, so try it with the real camera before showing it. If it misbehaves, use `/live.html`. Its pipe photo is licensed CC BY 2.0 and credited on the page.
 
 Browsers only allow a live camera on `localhost` or HTTPS. That is why it works on the laptop and not on a phone that opens the laptop's Wi-Fi address. Two ways to use a phone, neither tried yet:
 
