@@ -52,6 +52,28 @@ Tried at 16:31 IST on 19 Dec 2026 with a sample photo played as the video (`/liv
 
 There is also a full-window version at http://localhost:5180/demo.html, with animated annotations, speech and local motion tracking for small movements. Its camera path has only been run on test streams, not a real camera.
 
+## Deploy on Vercel
+
+A deployed copy is served over HTTPS, so a phone browser can use the camera for `/live.html` and `/demo.html`.
+
+1. In Vercel, import the GitHub repo. Choose the framework preset "Other". There are no settings to change, because `vercel.json` covers them.
+2. In the project's Settings, under Environment Variables, add `GEMINI_API_KEY`, then redeploy. The person deploying does this themselves. The key never goes in the repo.
+3. Open the HTTPS address on the phone and allow the camera.
+
+What differs from running locally:
+
+- Requests go to one function in `api/guide.mjs`, which calls the same code as `server.mjs`.
+- `/api/status` is routed to that same function, so status and guidance share one spend total.
+- The sample photos are copied into `public/assets` when Vercel builds.
+
+Limits:
+
+- The $0.50 cap and the free "reuse" answer live in the function's memory. They hold while the same copy keeps running, and start again from zero whenever Vercel starts a fresh copy.
+- The address is public, so anyone who has it can spend the key.
+- When you are done, remove the key from Vercel's settings or delete the deployment.
+
+Not deployed or tried yet as of 16:52 IST on 19 Dec 2026. The function is covered by a local test only.
+
 ## How a request is routed
 
 | Route | When | Cost |

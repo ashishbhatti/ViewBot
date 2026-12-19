@@ -32,7 +32,7 @@ All of steps 1 to 4 were run in the browser with live models at 16:17 IST on 19 
 Browsers only allow a live camera on `localhost` or HTTPS. That is why it works on the laptop and not on a phone that opens the laptop's Wi-Fi address. Two ways to use a phone, neither tried yet:
 
 - **Android over USB:** turn on USB debugging, run `adb reverse tcp:5180 tcp:5180` on the laptop, then open `http://localhost:5180/live.html` in Chrome on the phone.
-- **Any phone:** put the server behind an HTTPS address (a tunnel or a deployment). Anyone with that address can spend up to the $0.50 cap.
+- **Any phone:** put the server behind an HTTPS address. The repo now has a Vercel setup for this; see "Deploy on Vercel" in the [README](../README.md). It has not been deployed or tried. Anyone with that address can spend up to the $0.50 cap, and on Vercel the cap restarts whenever a fresh copy starts.
 
 Without either, the phone still works in photo mode: Take photo opens the phone's own camera app.
 

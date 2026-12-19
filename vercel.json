@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "mkdir -p public/assets && cp -R assets/. public/assets/",
+  "outputDirectory": "public",
+  "rewrites": [{ "source": "/api/status", "destination": "/api/guide" }],
+  "headers": [
+    { "source": "/live-text.mjs", "headers": [{ "key": "Content-Type", "value": "text/javascript; charset=utf-8" }] },
+    { "source": "/live-logic.mjs", "headers": [{ "key": "Content-Type", "value": "text/javascript; charset=utf-8" }] }
+  ]
+}
