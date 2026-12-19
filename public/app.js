@@ -8,6 +8,7 @@ const paths={
  help:'M2.5 12a9.5 9.5 0 1 0 19 0 9.5 9.5 0 1 0-19 0 M9 9a3 3 0 0 1 6 .2c0 2.1-3 2.4-3 4.1 M12 16.7v.2',
  info:'M2.5 12a9.5 9.5 0 1 0 19 0 9.5 9.5 0 1 0-19 0 M12 16v-5M12 7.6v.2',
  camera:'M5 6h2.5L9 3.8h6L16.5 6H19q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2 M8 13a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+ screen:'M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M12 18v3M8 21h8',
  upload:'M12 16V3m-5 5 5-5 5 5M4 15v3q0 2 2 2h12q2 0 2-2v-3',
  image:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2 M3 17l5-4 4 3 5-6 4 5M6.5 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
  expand:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
@@ -39,8 +40,12 @@ const messages={
  en:{send:'Show me',loading:'Looking…',hear:'Listening…',question:'What should I find?',err:'Guidance unavailable. Try again.',empty:'Type a question first.',unknown:'I can’t locate that here. Try the blue or yellow ports in a router photo.',ideas:['Where does the internet cable go?','Show the second yellow port from the left','Where is the USB port?','Which port has the orange cable?','Where is the blue port?','Show the first yellow port from the right']},
  hinglish:{send:'Dikhao',loading:'Dekh rahe hain…',hear:'Sun rahe hain…',question:'Kya dhoondhna hai?',err:'Abhi jawab nahi mila. Phir se try karein.',empty:'Pehle apna sawaal likhiye.',unknown:'Yahaan clear nahi dikh raha. Blue ya yellow port ke baare mein poochhiye.',ideas:['Internet ki taar kahan lagegi?','Left se doosra yellow port dikhao','USB port kahan hai?','Orange cable kis port mein hai?','Blue port kahan hai?','Right se pehla yellow port dikhao']}
 };
+messages.hi.ideas.push('पावर बटन कहाँ है?', 'मॉडल नंबर दिखाओ।', 'सेटिंग्स कहाँ हैं?', 'खोजने के लिए कहाँ दबाऊँ?');
+messages.hinglish.ideas.push('Power button kahan hai?', 'Model number dikhao', 'Settings kahan hain?', 'Search karne ke liye kahan tap karun?');
+messages.en.ideas.push('Where is the power button?', 'Show me the model number', 'Where are the settings?', 'Where can I search?');
 let current='open',rev=0,request=null,jpeg='',hint=null,showMark=true,voice=true,speechInput=null,listening=false,loadId=0;
-let practice=location.protocol==='file:',pickedMode=false,modelReady=null;
+let screenPhoto=false,loadingImage=false;
+let practice=location.protocol==='file:',modelReady=null;
 let queries=0,unknown=0,subtotal=0,toastID;
 const speakAPI=window.speechSynthesis;
 const words=()=>messages[lang.value];
@@ -70,11 +75,11 @@ function wipe(){
   rev++;request?.abort();request=null;listeningStop();speakAPI?.cancel();
   hint=null;showMark=true;draw();el('reply').hidden=true;el('examples').hidden=false;
   el('voiceHint').textContent='';el('say').textContent='';el('statusFlag').hidden=true;
-  el('sendLabel').textContent=words().send;send.classList.remove('busy');send.disabled=!jpeg;
+  el('sendLabel').textContent=words().send;send.classList.remove('busy');send.removeAttribute('aria-busy');send.disabled=!jpeg||loadingImage;
 }
 function examples(){
   const ideas=words().ideas;
-  const group=current==='open'?[1,practice?5:2]:current==='upload'?[0,2]:[3,1];
+  const group=current==='open'?[1,practice?5:2]:current==='upload'?(practice?[4,1]:screenPhoto?[8,9]:[6,7]):[3,1];
   el('ideas').replaceChildren();
   for(const idx of group){
     const item=document.createElement('button');
@@ -85,13 +90,13 @@ function examples(){
 }
 function setSourceButtons(){
  document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===current));
- el('photoTag').querySelector('span').textContent=current==='upload'?'Your photo':'Sample photo';
+ el('photoTag').querySelector('span').textContent=current==='upload'?(screenPhoto?'Screen capture':'Your photo'):'Sample photo';
 }
-async function source(name,file){
+async function source(name,file,isScreen=false){
   const id=++loadId;
-  wipe();send.disabled=true;
+  loadingImage=true;wipe();
   const temp=file?URL.createObjectURL(file):null;
-  const img=new Image();img.src=temp||'assets/'+name+'.jpg';
+  const img=new Image();img.src=temp||document.querySelector('[data-scene="'+name+'"] img').src;
   try{
     await img.decode();
     if(loadId!==id)return;
@@ -105,8 +110,8 @@ async function source(name,file){
     if(url.length>1850000)url=inputCanvas.toDataURL('image/jpeg',.64);
     if(!url.startsWith('data:image/jpeg')||url.length>1900000)throw Error();
     const defaultPrompt=Object.values(messages).some(x=>x.ideas.includes(goal.value));
-    jpeg=url;current=name;
-    photo.src=url;photo.alt=file?'Your selected photo':practicePhotos[name];
+    jpeg=url;current=name;screenPhoto=isScreen;
+    photo.src=url;photo.alt=file?(isScreen?'Your selected screen':'Your selected photo'):practicePhotos[name];
     if(file&&defaultPrompt)goal.value='';
     else if(!file&&(!goal.value||defaultPrompt))goal.value=words().ideas[name==='open'?0:3];
     setSourceButtons();examples();wipe();fit();
@@ -114,7 +119,10 @@ async function source(name,file){
   }catch{
     if(loadId!==id)return;
     send.disabled=!jpeg;toast('Could not read the picture. Use a smaller JPEG, PNG or WebP photo.');
-  }finally{if(temp)URL.revokeObjectURL(temp)}
+  }finally{
+    if(temp)URL.revokeObjectURL(temp);
+    if(loadId===id){loadingImage=false;send.disabled=!jpeg}
+  }
 }
 function fit(){
  const s=el('stage'),f=el('frame');
@@ -166,17 +174,45 @@ function showReply(data,shouldSpeak){
   el('say').lang=goal.lang;el('say').textContent=data.say||data.error||words().err;
   el('voiceHint').textContent='';el('replay').hidden=!!data.error;
   el('marks').innerHTML=icon('eye')+' Hide mark';
+  el('receipt').hidden=practice;
+  if(!practice)renderReceipt(data);
   draw();if(shouldSpeak&&!data.error)speak(data.say);
 }
 function money(n){return Number.isFinite(n)&&n>=0?'$'+(n===0?'0.00':n.toFixed(6).replace(/0+$/,'').replace(/\.$/,'')):'Unknown'}
+const routeNames={cheap:'Fast',strong:'Spatial',reuse:'Reuse',ask:'Clarify',error:'Error'};
+function routeKey(data){
+  return data.error?'error':Object.hasOwn(routeNames,data.route)?data.route:'ask';
+}
+function modelName(data){
+  return data.route==='reuse'?'Saved answer':data.route==='ask'?'No model call':data.model||'—';
+}
+function renderReceipt(data){
+  const key=routeKey(data);
+  el('routeTag').className='pill '+key;
+  el('routeTag').textContent=routeNames[key];
+  el('routeModel').textContent=modelName(data);
+  el('routePrice').textContent=money(data.costUsd);
+  el('routeReason').textContent=(data.reason||data.error||'No route information')+
+    (data.ms>0?' · '+(data.ms/1000).toFixed(1)+' s':'');
+}
+let serverBudget=0;
+function updateSpend(data){
+  if(Number.isFinite(data.budgetUsd))serverBudget=data.budgetUsd;
+  const used=data.knownSpentUsd,unknowns=data.unknownCalls;
+  if(!serverBudget||!Number.isFinite(used))return;
+  el('spend').hidden=false;
+  el('budgetBar').max=serverBudget;el('budgetBar').value=used;
+  el('meterValue').textContent=money(used)+' of $'+serverBudget.toFixed(2);
+  el('budgetNote').textContent=(unknowns>0?unknowns+' calls with unknown cost excluded. ':'')+
+     (used>=serverBudget?'Budget reached. New model calls are paused.':'Shared across tabs since the server started. New calls pause at the limit.');
+}
 function record(data,dt){
   const tr=document.createElement('tr');
   const cell=(s,field)=>{const c=document.createElement('td');c.textContent=s;c.dataset.field=field;tr.append(c);return c};
   const a=cell('','Route'),tag=document.createElement('b');
-  const kinds={cheap:'Fast',strong:'Spatial',reuse:'Reuse',ask:'Clarify',error:'Error'};
-  const key=data.error?'error':Object.hasOwn(kinds,data.route)?data.route:'ask';
-  tag.className='pill '+key;tag.textContent=kinds[key];a.append(tag,document.createTextNode(data.reason||data.error||'No route information'));
-  cell(data.model||(['ask','reuse'].includes(key)?'On device':'—'),'Model');
+  const key=routeKey(data);
+  tag.className='pill '+key;tag.textContent=routeNames[key];a.append(tag,document.createTextNode(data.reason||data.error||'No route information'));
+  cell(modelName(data),'Model');
   const u=data.usage;
   cell(u&&Number.isFinite(u.inTokens)&&Number.isFinite(u.outTokens)?u.inTokens+' / '+u.outTokens:'—','Tokens in / out');
   cell(Math.round(data.ms??dt)+' ms','Latency');cell(money(data.costUsd),'Est. cost');
@@ -185,9 +221,10 @@ function record(data,dt){
   if(Number.isFinite(data.costUsd)&&data.costUsd>=0)subtotal+=data.costUsd;else unknown++;
   el('unknown').textContent=unknown?unknown+' unknown':'';
   el('total').textContent=money(subtotal);
+  updateSpend(data);
 }
 async function ask(e){
-  e?.preventDefault();if(!jpeg)return;wipe();
+  e?.preventDefault();if(!jpeg||request||send.disabled)return;wipe();
   const q=goal.value.trim();
   if(!q){goal.focus();return toast(words().empty)}
   const id=rev,t=performance.now();
@@ -196,7 +233,8 @@ async function ask(e){
     return showReply(result||{status:'ask',say:words().unknown},true);
   }
   request=new AbortController();
-  const controller=request,timeout=setTimeout(()=>controller.abort(),32000);
+  const controller=request,timeout=setTimeout(()=>controller.abort(),65000);
+  send.disabled=true;send.setAttribute('aria-busy','true');
   el('statusFlag').textContent=words().loading;el('statusFlag').hidden=false;
   send.classList.add('busy');el('sendLabel').textContent=words().loading;
   try{
@@ -215,11 +253,15 @@ async function ask(e){
     record(error,performance.now()-t);showReply(error,false);
   }finally{
     clearTimeout(timeout);
-    if(id===rev){request=null;el('statusFlag').hidden=true;send.classList.remove('busy');el('sendLabel').textContent=words().send}
+    if(id===rev){request=null;el('statusFlag').hidden=true;send.disabled=false;send.removeAttribute('aria-busy');send.classList.remove('busy');el('sendLabel').textContent=words().send}
   }
 }
 function setMode(local){
   practice=local;
+  el('practice').setAttribute('aria-pressed',local);
+  el('live').setAttribute('aria-pressed',!local);
+  el('empty').querySelector('p').textContent=local?'On-device practice makes no model calls.':'Ask a question to see the model, route and cost.';
+  el('live').disabled=location.protocol==='file:'||modelReady===false;
   el('modeText').textContent=local?'On device':'Gemini';
   el('mode').classList.toggle('practice',local);
   el('disclosure').querySelector('span').textContent=local?'Practice uses colors and shapes on this device. No AI calls.':'Your photo and question may be sent to Gemini when you ask.';
@@ -232,7 +274,9 @@ async function checkServer(){
       const res=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(2200)});
       if(res.ok){
         const data=await res.json();modelReady=data.ready??data.hasKey??data.configured;
-        if(modelReady===false&&!pickedMode)setMode(true);
+        updateSpend(data);
+        el('live').disabled=modelReady===false;
+        if(modelReady===false&&!practice)setMode(true);
       }
       state=modelReady===true?'A model key is configured.':modelReady===false?'Gemini needs a key. On-device practice is available.':'Live model access is unverified.';
     }catch{}
@@ -247,8 +291,18 @@ lang.onchange=()=>{
   if(old!==undefined)goal.value=words().ideas[old];wipe();examples();
 };
 el('pick').onclick=()=>el('upload').click();
-el('takePhoto').onclick=()=>el('camera').click();
+for(const id of ['pick','takePhoto','pickScreen'])el(id).addEventListener('click',listeningStop,true);
+if(window.setupCapture)window.setupCapture({
+  photoButton:el('takePhoto'),screenButton:el('pickScreen'),fileInput:el('camera'),
+  onPhoto:file=>source('upload',file,file.name==='screen.png'),notify:toast
+});
+else el('takePhoto').onclick=()=>el('camera').click();
 for(const id of ['upload','camera'])el(id).onchange=e=>{const file=e.target.files[0];if(file)source('upload',file);e.target.value=''};
+document.addEventListener('paste',event=>{
+  if(document.querySelector('dialog[open]'))return;
+  const file=Array.from(event.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));
+  if(file){event.preventDefault();source('upload',file,/screen|screenshot/i.test(file.name))}
+});
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>source(b.dataset.scene));
 el('sound').onclick=()=>{
  voice=!voice;el('sound').setAttribute('aria-pressed',voice);
@@ -267,8 +321,8 @@ for(const btn of ['help','routingHelp'])el(btn).onclick=()=>el('about').showModa
 el('closeHelp').onclick=()=>el('about').close();
 el('mode').onclick=()=>{el('modes').showModal();checkServer()};
 el('closeMode').onclick=()=>el('modes').close();
-el('live').onclick=()=>{pickedMode=true;setMode(false)};
-el('practice').onclick=()=>{pickedMode=true;setMode(true)};
+el('live').onclick=()=>setMode(false);
+el('practice').onclick=()=>setMode(true);
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(Recognition){
  el('mic').hidden=false;
