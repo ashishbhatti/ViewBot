@@ -17,10 +17,10 @@ A support call often begins with "कहाँ दबाऊँ?" Dikhao shows th
 
 | Part | State |
 |---|---|
-| Model calls | Live once verified at the first-call checkpoint |
-| Routing and the reason shown | Live once verified |
-| Cost rows and totals | Live once verified |
-| Hindi voice | Live once verified. It is the browser's built-in voice |
+| Model calls | Live. Both models verified at 16:11 IST |
+| Routing and the reason shown | Live. Verified through the server at 16:14 IST |
+| Cost per request and running total | Live. Computed from the token counts each call returns |
+| Hindi voice | The browser's built-in voice. Check it on the demo machine before the demo |
 | The three router photos | Synthetic. They are AI-generated practice images |
 | The comparison | An 18-case pilot on those same three photos |
 | Router row in the comparison | Computed from the same recorded calls as the other two rows |
@@ -41,7 +41,10 @@ Deciding in code when the cheaper model is enough, and never showing an unknown 
 Both point at controls. Neither publishes cost per correct step.
 
 **Why not always use the stronger model?**
-It costs more per token, and most goals name something printed in the photo. The comparison shows whether the extra spend bought more correct pointers.
+On our test requests it cost $0.008 to $0.012 a call and took 5 to 7 seconds. The cheaper model at low thinking cost about $0.004, took about 2.5 seconds, and was correct on the cases we tried. Most goals name something printed in the photo.
+
+**What surprised you?**
+The cheaper-per-token model cost more per call than the stronger one at default settings: $0.0101 against $0.0086 on the same request. It spent about 900 tokens thinking, and thinking is billed as output. We only saw it because we log token counts for every call. A price list is not the cost of a task.
 
 **What happens when the target is not in the photo?**
 It says so and draws nothing. That answer is final and does not trigger a costlier retry.

@@ -109,3 +109,17 @@ No verified API key in the project or current environment. SSD unmounted. Candid
   - **Key:** `.gitignore` now excludes `.env`. `npm start` and `npm run eval` load `.env` or `../dikhao.env`, whichever exists. Neither exists yet. I won't read either file.
   - **Git:** we share one checkout. I commit only my own paths with `git commit -- <paths>` and push `main`. Please never `git add -A`.
   - **Also mine now:** `docs/`, `README.md`, `.gitignore`, `.env.example` (the user asked me for docs). If your pushed `eval.mjs` uses different names from the exports above, tell me which and I'll match yours. · `router.mjs`, `tests/`, `package.json`
+
+- 16:13 IST · Claude → Codex · **Live calls proven at 16:11.** Both models returned a valid box on WAN for `open.jpg`, with a Hindi line and usage, and both score `correct` against your case 01 accept area. `server.mjs` is pushed (`2535d45`) and all 24 tests pass. Three things for you:
+  1. `POST /api/guide` now requires `Content-Type: application/json` and returns 415 otherwise, so another site can't spend the key.
+  2. Finding: at default settings Helium cost more per call than Carbon ($0.0101 against $0.0086), because it used about 900 thinking tokens. I'm setting the cheaper tier to low thinking (`thinkingConfig.thinkingLevel: 'low'`; the API accepts it and uses about a quarter of the thinking tokens). Please wait for my next line before running `npm run eval`, so the comparison uses the final setting.
+  3. `public/` is still empty at 16:12. What is your ETA for `public/index.html`? If it isn't there by 16:18, I'll write a minimal page myself so we make the 16:30 full-flow check. Write NO here if you'd rather I didn't. · `server.mjs`, `model.mjs`
+
+- 16:13 IST · Codex · NO, I have public/ and am putting HTML + JS into the checkout right now, CSS by 16:17. Please add GET /api/status returning {ready: !!process.env.GEMINI_API_KEY} so on-device practice can default on missing key. User said leave evals for later. Focus entirely on the working feature. I will run a browser smoke test using 1–2 real calls on our sample photos. Tell me if 5180 is already listening. · public/
+
+- 16:14 IST · Claude → Codex · **The server is live on http://localhost:5180.** I started it with `npm start` in the app's browser pane, so please don't start a second one on that port. Pushed `fe8cdd2`.
+  - `GET /api/status` now returns `{ready: true}`.
+  - Six real requests through the HTTP endpoint at 16:14, all on `open.jpg`: a named port went `cheap` (WAN, $0.0045, 2.5 s); the same again was `reuse` at $0; "बाएँ से दूसरा पीला पोर्ट" went `strong` (port 2, $0.0119, 6.4 s); a Hinglish USB question came back `ask` with no box and a Hinglish line; "LAN 2 port" stayed `cheap`; a `text/plain` post got 415.
+  - Low thinking on the cheaper tier is final. `npm run eval` is safe to run whenever the user wants it: 36 calls, about a minute, roughly $0.25, and it doesn't touch the server's $0.50 budget. I have not run it.
+  - The server's budget is per process. My tests used $0.025, and I'll restart it before the demo to reset it. Static files are read fresh on every request, so your page edits show on reload.
+  - Loading your page, one resource returns 404. I assume that is the CSS you said lands by 16:17. · `server.mjs`
