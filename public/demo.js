@@ -289,6 +289,8 @@ window.addEventListener('resize',fit);feed.addEventListener('resize',fit);
 window.addEventListener('pagehide',()=>{sourceId++;clearGuide();stopStream()});
 window.addEventListener('pageshow',e=>{if(e.persisted)openPicture(0)});
 const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
+// A spoken question switches the page between English and Hindi. The rule is shared with Live mode.
+let spokenLang=()=>null;import('/live-text.mjs').then(m=>{spokenLang=m.spokenLang});
 if(Recognizer){
   $('mic').hidden=false;
   $('mic').onclick=()=>{
@@ -298,7 +300,7 @@ if(Recognizer){
     r.lang=lang.value==='en'?'en-IN':'hi-IN';
     r.onresult=e=>{
       if(recognition!==r)return;
-      recognition=null;$('mic').classList.remove('active');q.value=e.results[0][0].transcript;ask();
+      recognition=null;$('mic').classList.remove('active');const heard=e.results[0][0].transcript,said=spokenLang(heard,lang.value);if(said){lang.value=said;lang.onchange()}q.value=heard;ask(); // switch first: a language change resets the question box
     };
     r.onend=()=>{if(recognition===r){recognition=null;$('mic').classList.remove('active');message(readyText())}};
     r.onerror=()=>{if(recognition===r){r.onend();message(sayIn('माइक उपलब्ध नहीं है। सवाल लिखें।','Mic nahi mila. Sawaal likhein.','Please type your question.'))}};

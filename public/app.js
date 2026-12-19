@@ -386,13 +386,15 @@ el('closeMode').onclick=()=>el('modes').close();
 el('live').onclick=()=>setMode(false);
 el('practice').onclick=()=>setMode(true);
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+// A spoken question switches the page between English and Hindi. The rule is shared with Live mode.
+let spokenLang=()=>null;import('/live-text.mjs').then(m=>{spokenLang=m.spokenLang});
 if(Recognition){
  el('mic').hidden=false;
  el('mic').onclick=()=>{
    if(listening){listeningStop();return}
    wipe();speechInput=new Recognition();const rec=speechInput;
    rec.lang=lang.value==='en'?'en-IN':'hi-IN';rec.continuous=false;rec.interimResults=false;
-   rec.onresult=e=>{if(rec!==speechInput||!listening)return;goal.value=e.results[0][0].transcript;listening=false;el('mic').classList.remove('listening');ask()};
+   rec.onresult=e=>{if(rec!==speechInput||!listening)return;goal.value=e.results[0][0].transcript;listening=false;el('mic').classList.remove('listening');const said=spokenLang(goal.value,lang.value);if(said){lang.value=said;lang.onchange()}ask()};
    rec.onend=()=>{if(rec===speechInput){listening=false;el('mic').classList.remove('listening')}};
    rec.onerror=e=>{if(e.error!=='aborted'&&rec===speechInput)toast(t('Microphone unavailable. Type your question instead.','माइक उपलब्ध नहीं है। अपना सवाल लिखें।','Mic nahi chal raha. Sawaal likhein.'))};
    try{rec.start();listening=true;el('mic').classList.add('listening');toast(words().hear)}catch{rec.onend();toast('Type your question instead.')}
