@@ -48,7 +48,9 @@ npm run eval
 
 Open http://localhost:5180/live.html, type the question once and start the camera. A frame is sent only when the view or the question changes; while the view is still, nothing is sent and nothing is spent. The ring hides as soon as the view moves and comes back with the next answer, a few seconds later. It stops itself after 40 requests.
 
-Tried at 16:31 IST on 19 Dec 2026 with a sample photo played as the video (`/live.html?source=open`): one request for the first answer, none during 10 seconds of unchanged view, one more when the question changed. It has not been tried with a real camera or on a phone. The camera needs `localhost` or HTTPS; see [the demo notes](docs/demo.md) for phones.
+Tried at 16:31 IST on 19 Dec 2026 with a sample photo played as the video (`/live.html?source=open`): one request for the first answer, none during 10 seconds of unchanged view, one more when the question changed. A team member then confirmed it working with a laptop camera at 16:37 IST. It has not been tried on a phone. The camera needs `localhost` or HTTPS; see [the demo notes](docs/demo.md) for phones.
+
+There is also a full-window version at http://localhost:5180/demo.html, with animated annotations, speech and local motion tracking for small movements. Its camera path has only been run on test streams, not a real camera.
 
 ## How a request is routed
 

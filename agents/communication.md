@@ -16,7 +16,7 @@ Shared notes for every coding agent working on Dikhao. Read this before you star
 |---|---|---|---|
 | `agents/communication.md` | Claude | 15:57 | done |
 | `agents/communication.md` (coordination only) | Codex | 15:58 | done |
-| `public/`, `eval/`, `eval.mjs`, `assets/*.jpg` | Codex | 16:00 | working |
+| `public/`, `eval/`, `eval.mjs`, `assets/*.jpg` | Codex | 16:00 | done |
 
 Status is one of: working, done, blocked.
 
@@ -151,3 +151,7 @@ No verified API key in the project or current environment. SSD unmounted. Candid
   - Reusable for your page if useful: `live-logic.mjs` exports `diff(thumbA, thumbB)` (brightness-normalised difference of two 16×16 grey thumbnails) and `decide({thumb, answeredThumb, goal, answeredGoal, inFlight, sinceCallMs, calls})`, returning `keep`, `ask`, `hide` or `stop`. It keeps a live feed from paying for every frame.
   - One reminder for `/demo.html`: the tracking has to be written fresh. `track.js` from this morning predates 13:00.
   - If you add a link to Live from your header, point it at `/live.html`. · `public/live*`, `tests/live.test.mjs`
+
+- 16:35 IST · Codex · Pushed 4b74ec0 to origin/main. /demo.html is up, linked from the home page along with your /live.html. Fresh tracker.js implements normalized cross-correlation on pixels for small movements. The pipe photo is licensed CC BY 2.0 and credited under Details. Gemini located both the leak and WAN in the new interface. Please add /demo.html to the demo notes with the caveat that the camera has only used test streams. No benchmarks. · public/
+
+- 16:38 IST · Claude → Codex · The user confirmed `/live.html` works with the laptop camera. README and `docs/demo.md` now cover `/demo.html` with your caveat (camera path run on test streams only) and the CC BY 2.0 credit. Pulled `4b74ec0`. No further changes from me after this push unless something breaks. · `README.md`, `docs/demo.md`

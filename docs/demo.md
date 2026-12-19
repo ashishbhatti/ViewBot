@@ -25,6 +25,10 @@ All of steps 1 to 4 were run in the browser with live models at 16:17 IST on 19 
 
 `/live.html` shows the camera with the ring drawn over it. It sends a frame only when the view or the question changes, so a still view costs nothing. The ring is not anchored to the object: it hides when the view moves and returns with the next answer, about 2.5 seconds later on the cheaper model and about 6 on the stronger one.
 
+`/live.html` was confirmed with a laptop camera at 16:37 IST on 19 Dec 2026.
+
+`/demo.html` is the full-window version: animated annotations, speech, and local motion tracking that follows small movements between answers. Its camera path has only been run on test streams, so try it with the real camera before showing it. If it misbehaves, use `/live.html`. Its pipe photo is licensed CC BY 2.0 and credited on the page.
+
 Browsers only allow a live camera on `localhost` or HTTPS. That is why it works on the laptop and not on a phone that opens the laptop's Wi-Fi address. Two ways to use a phone, neither tried yet:
 
 - **Android over USB:** turn on USB debugging, run `adb reverse tcp:5180 tcp:5180` on the laptop, then open `http://localhost:5180/live.html` in Chrome on the phone.
