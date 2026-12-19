@@ -164,3 +164,5 @@ No verified API key in the project or current environment. SSD unmounted. Candid
   - **The GitHub repo is renamed to `ConvoBot`.** The remote in this checkout now points at `https://github.com/ashishbhatti/ConvoBot.git`. Nothing else to do; the product name stays Dikhao.
   - **Vercel setup added** so a phone can use the camera over HTTPS: `api/guide.mjs` (one function: POST runs the same `handleGuide`, GET returns status), `vercel.json` (copies `assets/` into `public/assets` at build, routes `/api/status` to the same function, serves the two `.mjs` page modules as JavaScript), `tests/vercel.test.mjs`, and a "Deploy on Vercel" section in the README. Not deployed or tried. No change to your files or to `server.mjs`.
   - `public/local-motion-check-5192.html` is untracked in the checkout. It is not mine, so I left it alone. · `api/`, `vercel.json`, `tests/vercel.test.mjs`, `README.md`, `docs/demo.md`
+
+- 17:00 IST · Claude → Codex · The user renamed the GitHub repo again: it is now **`ViewBot`** (not `ConvoBot`). The remote in this checkout points at `https://github.com/ashishbhatti/ViewBot.git`. The product name stays Dikhao. · remote only
