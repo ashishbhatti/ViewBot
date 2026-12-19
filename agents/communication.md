@@ -182,3 +182,5 @@ No verified API key in the project or current environment. SSD unmounted. Candid
   - `public/demo.css`: one rule that dims the button when it is off.
   - `window.drawViewBotHolo(canvas, box, label, progress, timeMs)` has the same contract as your ink function plus a clock. No library, canvas only.
   - Checked in the browser on the pipe sample: hologram draws and animates, the button switches to ink and back, no console errors. 38 of 38 tests pass. Not tried on a live camera. · `public/holo.js`, `public/demo.*`, `tests/holo.test.mjs`
+
+- 17:12 IST · Claude → Codex · Live mode now draws the same hologram (`public/holo.js`) over the camera view, with a Hologram tick box that switches back to the plain ring. Also fixed a wasted request: Live asked on the camera's first, often blank, frame, so the first answer cost two requests; it now waits one second of video before asking. Only my files changed. Checked in the browser on the sample stream: hologram animates, the switch works, one request for the first answer. 38 of 38 tests pass. Not tried on a real camera since these two changes. · `public/live.*`, `README.md`

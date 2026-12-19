@@ -46,7 +46,7 @@ npm run eval
 
 ## Live mode
 
-Open http://localhost:5180/live.html, type the question once and start the camera. A frame is sent only when the view or the question changes; while the view is still, nothing is sent and nothing is spent. The ring hides as soon as the view moves and comes back with the next answer, a few seconds later. It stops itself after 40 requests. The page text follows the language of the question: type in Hindi, Hinglish or English and the buttons, hints and status line switch to match, as does the answer.
+Open http://localhost:5180/live.html, type the question once and start the camera. A frame is sent only when the view or the question changes; while the view is still, nothing is sent and nothing is spent. The ring hides as soon as the view moves and comes back with the next answer, a few seconds later. It stops itself after 40 requests. The mark is a holographic drawing by default; untick Hologram for the plain ring. The page text follows the language of the question: type in Hindi, Hinglish or English and the buttons, hints and status line switch to match, as does the answer.
 
 Tried at 16:31 IST on 19 Dec 2026 with a sample photo played as the video (`/live.html?source=open`): one request for the first answer, none during 10 seconds of unchanged view, one more when the question changed. A team member then confirmed it working with a laptop camera at 16:37 IST. It has not been tried on a phone. The camera needs `localhost` or HTTPS; see [the demo notes](docs/demo.md) for phones.
 

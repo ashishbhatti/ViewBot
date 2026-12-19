@@ -28,7 +28,24 @@ function frameJpeg() {
   return grab.toDataURL('image/jpeg', 0.8);
 }
 
+const holoOn = () => $('holo').checked && !!window.drawViewBotHolo;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let drawn = null, shownAt = 0;
+
+// The hologram moves, so it is redrawn every frame while an answer is on screen. draw() below handles the plain ring.
+function frame(time) {
+  if (answer && holoOn()) {
+    if (answer !== drawn) { drawn = answer; shownAt = time; } // a new answer plays its reveal
+    const k = window.devicePixelRatio || 1, w = Math.round(video.clientWidth * k), h = Math.round(video.clientHeight * k);
+    if (overlay.width !== w || overlay.height !== h) { overlay.width = w; overlay.height = h; }
+    window.drawViewBotHolo(overlay, answer.box, answer.label, still ? 1 : Math.min(1, (time - shownAt) / 900), still ? 0 : time);
+  } else drawn = null;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
 function draw() {
+  if (answer && holoOn()) return; // the frame loop draws the hologram
   const w = (overlay.width = video.clientWidth), h = (overlay.height = video.clientHeight); // resizing also clears
   if (!answer) return;
   const [t, l, b, r] = answer.box, c = overlay.getContext('2d');
@@ -59,7 +76,7 @@ function render(note = '') {
 function applyLang() {
   T = STRINGS[langEl.value];
   document.documentElement.lang = { hi: 'hi', hinglish: 'hi-Latn', en: 'en' }[langEl.value];
-  $('hint').textContent = T.hint; $('back').textContent = T.back; $('voiceLabel').textContent = T.voice; $('note').textContent = T.note;
+  $('hint').textContent = T.hint; $('back').textContent = T.back; $('voiceLabel').textContent = T.voice; $('holoLabel').textContent = T.holo; $('note').textContent = T.note;
   goalEl.placeholder = T.placeholder; goalEl.setAttribute('aria-label', T.placeholder);
   startBtn.textContent = running ? T.stop : T.start;
   render();
@@ -74,7 +91,7 @@ function speak(text) {
 }
 
 async function tick() {
-  if (!running || video.readyState < 2) return;
+  if (!running || video.readyState < 2 || video.currentTime < 1) return; // a camera's first second is often blank or dark, and asking on it wastes a request
   const now = thumb(), goal = goalEl.value.trim();
   const action = decide({ thumb: now, answeredThumb, goal, answeredGoal, inFlight, sinceCallMs: Date.now() - lastCallAt, calls });
   if (action === 'keep') return render();
@@ -149,6 +166,7 @@ function stop(note = '') {
 }
 
 startBtn.onclick = () => (running ? stop() : start());
+$('holo').onchange = draw; // switching styles redraws the plain ring, or hands over to the frame loop
 langEl.onchange = () => { answeredGoal = null; applyLang(); }; // ask again so the answer comes back in the new language
 goalEl.oninput = () => { // the page follows the language the question is written in
   const found = detectLang(goalEl.value);
