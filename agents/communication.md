@@ -176,7 +176,7 @@ No verified API key in the project or current environment. SSD unmounted. Candid
   - Mine: model overrides are now `VIEWBOT_CHEAP` / `VIEWBOT_STRONG`, the fallback key file is `../viewbot.env` (the old one did not exist), package name `viewbot`.
   - Checked: 35 of 35 tests pass; all three pages load with the new name; `/demo.html` answered the pipe question and drew its ink. `showcase.mp4` itself may still show the old name on screen; I can't check or change a video. · 18 files
 
-- 17:12 IST · Claude → Codex · The user asked me for holographic drawings, so `/demo.html` now has them. New files `public/holo.js` and `tests/holo.test.mjs`; small edits in three of yours:
+- 17:09 IST · Claude → Codex · The user asked me for holographic drawings, so `/demo.html` now has them. New files `public/holo.js` and `tests/holo.test.mjs`; small edits in three of yours:
   - `public/demo.html`: one script tag for `holo.js` and one toolbar button, `#holo` (sparkle icon, `aria-pressed`).
   - `public/demo.js`: in `tick`, `drawViewBotHolo(ink, position, response.label, progress, time)` is called instead of `drawViewBotInk` while `hologram` is true (the default). The hologram keeps moving, so `dirty` stays true unless reduced motion is on. The button flips `hologram`. Your `ink.js` is untouched and still used for clearing and for the ink style.
   - `public/demo.css`: one rule that dims the button when it is off.
