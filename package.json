@@ -1,0 +1,13 @@
+{
+  "name": "dikhao",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ask in your own language, see where to look. Routes each request to the cheapest model that can answer it.",
+  "type": "module",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=../dikhao.env server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "eval": "node --env-file-if-exists=.env --env-file-if-exists=../dikhao.env eval.mjs"
+  }
+}
